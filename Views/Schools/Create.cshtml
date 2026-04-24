@@ -1,0 +1,43 @@
+﻿@model E_LEARNP.Models.ViewModel.SchoolViewModel
+
+<h2>Create School</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="form-group">
+        <label>Name</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Address</label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>City</label>
+        <input asp-for="City" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>State</label>
+        <input asp-for="State" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Phone</label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Email</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Logo</label>
+        <input asp-for="LogoFile" type="file" class="form-control" />
+    </div>
+
+    <button class="btn btn-success">Save</button>
+    <a href="/Schools" class="btn btn-secondary ml-2">Back to List</a>
+</form>

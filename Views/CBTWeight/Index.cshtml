@@ -1,0 +1,37 @@
+﻿@model IEnumerable<CBTWeightConfig>
+@{
+    ViewData["Title"] = "CBT Weight Configurations";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add New Weight</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Term</th>
+            <th>Session</th>
+            <th>Exam Type</th>
+            <th>Weight</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Term?.TermName</td>
+                <td>@item.Term?.Session?.Name</td>
+                <td>@item.ExamType</td>
+                <td>@item.Weight.ToString("0.##")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

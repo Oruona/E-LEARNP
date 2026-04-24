@@ -1,0 +1,69 @@
+﻿@model E_LEARNP.Models.ViewModel.AssignStudentsViewModel
+<h2>Assign Students to Form</h2>
+
+<form id="assignForm">
+    <div class="form-group">
+        <label>Select Form</label>
+        <select asp-for="FormId" asp-items="Model.Forms" class="form-control" id="formSelect"></select>
+    </div>
+
+    <div class="form-group">
+        <label>Session</label>
+        <input type="text" id="sessionInput" class="form-control" placeholder="e.g. 2025/2026" />
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Base Class</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model.Students)
+            {
+                <tr>
+                    <td><input type="checkbox" name="studentIds" value="@student.Id" @(student.Assigned ? "checked" : "") /></td>
+                    <td>@student.Id</td>
+                    <td>@student.FullName</td>
+                    <td>@student.BaseClass</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" id="saveBtn" class="btn btn-primary">Add / Update</button>
+</form>
+<form asp-controller="Student" asp-action="PromotionDashboard" method="get" class="d-flex gap-2">
+    <input type="text" name="session" class="form-control" placeholder="Enter session (e.g. 2025/2026)" />
+    <button type="submit" class="btn btn-primary">View Promotion Dashboard</button>
+</form>
+<form asp-action="ClassRoster" method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="className" class="form-control" placeholder="Enter class (e.g. JSS2 Ruby2)" />
+    <button type="submit" class="btn btn-primary">View Roster</button>
+</form>
+
+@section Scripts {
+<script>
+    $("#saveBtn").click(function () {
+        var formId = $("#formSelect").val();
+        var session = $("#sessionInput").val();
+        var studentIds = [];
+        $("input[name='studentIds']:checked").each(function () {
+            studentIds.push($(this).val());
+        });
+
+        $.ajax({
+            url: '/Student/AssignStudentsToForm',
+            type: 'POST',
+            data: { formId: formId, studentIds: studentIds, session: session },
+            success: function () {
+                alert("Assignment successful!");
+                location.reload();
+            }
+        });
+    });
+</script>
+}

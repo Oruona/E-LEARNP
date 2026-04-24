@@ -1,0 +1,53 @@
+﻿@model E_LEARNP.Models.ViewModel.ExamDashboardViewModel
+
+
+@{
+    ViewData["Title"] = "Exam Dashboard";
+}
+
+<h2>Select Exams to Load Scores</h2>
+
+<form method="get" asp-action="SubjectTermScores" asp-controller="Teachers">
+    <input type="hidden" name="term" value="@Model.Term" />
+    <input type="hidden" name="session" value="@Model.Session" />
+    <input type="text" name="subject" placeholder="Enter Subject" class="form-control" required />
+    <input type="text" name="className" placeholder="Enter Class (e.g. SS1)" class="form-control" required />
+
+    <h4>Select Exams:</h4>
+    @foreach (var examId in Model.ExamIds)
+    {
+        <div class="form-check">
+            <input type="checkbox" name="selectedExamIds" value="@examId" class="form-check-input" />
+            <label class="form-check-label">@examId</label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary mt-3">Load Broadsheet</button>
+</form>
+<div id="broadsheetContainer" class="mt-4">
+    <div class="text-muted">Loading broadsheet...</div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                url: '@Url.Action("SubjectTermScores", "Teachers")',
+                type: 'GET',
+                data: {
+                        subject: '@Model.Subject',
+        term: '@Model.Term',
+        session: '@Model.Session',
+        className: '@Model.ClassName',
+        selectedExamIds: ['@Model.ExamIds.FirstOrDefault()']
+                },
+                success: function (html) {
+                    $('#broadsheetContainer').html(html);
+                },
+                error: function () {
+                    $('#broadsheetContainer').html('<div class="alert alert-danger">Failed to load broadsheet.</div>');
+                }
+            });
+        });
+    </script>
+}

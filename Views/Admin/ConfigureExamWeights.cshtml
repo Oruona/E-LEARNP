@@ -1,0 +1,61 @@
+﻿@model ExamWeightConfig
+@{
+    ViewData["Title"] = "ConfigureExamWeights";
+}
+
+
+
+<h4>Configure Exam Weights for Term: @Model.TermId</h4>
+
+<form asp-action="SaveExamWeights" method="post">
+    <input type="hidden" name="TermId" value="@Model.TermId" />
+
+    <div class="mb-3">
+        <label>Essay Weight (%)</label>
+        <input type="number" name="EssayWeight" value="@Model.EssayWeight" class="form-control" />
+    </div>
+
+    <h5>CA Components</h5>
+    <div id="caContainer">
+        @{
+            var caDict = string.IsNullOrEmpty(Model.CAWeightsJson)
+                ? new Dictionary<string, int>()
+                : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(Model.CAWeightsJson);
+
+            int index = 0;
+            foreach (var ca in caDict)
+            {
+                <div class="row mb-2">
+                    <div class="col">
+                        <input type="text" name="CAKeys[@index]" value="@ca.Key" class="form-control" placeholder="CA Title" />
+                    </div>
+                    <div class="col">
+                        <input type="number" name="CAValues[@index]" value="@ca.Value" class="form-control" placeholder="Weight (%)" />
+                    </div>
+                </div>
+                index++;
+            }
+        }
+    </div>
+
+    <button type="button" class="btn btn-secondary mb-3" onclick="addCA()">Add CA</button>
+
+    <button type="submit" class="btn btn-success">Save Weights</button>
+</form>
+
+<script>
+    function addCA() {
+        const index = document.querySelectorAll("#caContainer .row").length;
+        const row = `
+            <div class="row mb-2">
+                <div class="col">
+                    <input type="text" name="CAKeys[${index}]" class="form-control" placeholder="CA Title" />
+                </div>
+                <div class="col">
+                    <input type="number" name="CAValues[${index}]" class="form-control" placeholder="Weight (%)" />
+                </div>
+            </div>`;
+        document.getElementById("caContainer").insertAdjacentHTML("beforeend", row);
+    }
+</script>
+

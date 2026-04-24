@@ -1,0 +1,12 @@
+﻿@foreach (var examId in ViewBag.Exams)
+{
+    var hasEssay = ViewBag.EssayEntered.Contains(examId);
+    var label = hasEssay ? "✅ Essay Entered" : "📝 Enter Essay";
+
+    <a asp-controller="Scores"
+       asp-action="EnterEssayScores"
+       asp-route-examId="@examId"
+       class="btn btn-outline-primary m-2">
+        @examId <span class="badge bg-info">@label</span>
+    </a>
+}

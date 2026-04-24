@@ -1,0 +1,25 @@
+﻿@model E_LEARNP.Models.ViewModel.SchoolSettingsViewModel
+
+<h2>WhatsApp Settings for @Model.SchoolName</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="SchoolId" />
+
+    <div class="form-group">
+        <label>WhatsApp Token</label>
+        <input asp-for="WhatsAppToken" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Phone Number ID</label>
+        <input asp-for="WhatsAppPhoneNumberId" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Business Number</label>
+        <input asp-for="WhatsAppBusinessNumber" class="form-control" />
+    </div>
+
+    <button class="btn btn-success mt-3">Save Settings</button>
+    <a href="/Schools" class="btn btn-secondary mt-3">Cancel</a>
+</form>

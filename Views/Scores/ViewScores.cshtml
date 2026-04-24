@@ -1,0 +1,34 @@
+﻿
+
+@model List<E_LEARNP.Models.ViewModel.ScoreViewModel>
+@{
+    ViewBag.Title = "Scores for " + ViewBag.ExamId;
+}
+
+<h3>Scores for Exam: @ViewBag.ExamId</h3>
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>CBT Score</th>
+            <th>Essay Score</th>
+            <th>Updated CBT Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var score in Model)
+        {
+            <tr>
+                <td>@score.StudentName</td>
+                <td>@score.CBTScore</td>
+                <td>@(score.EssayScore != 0 ? score.EssayScore.ToString("0.##") : "--")</td>
+
+
+                <td>@score.UpdatedCBTScore</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+

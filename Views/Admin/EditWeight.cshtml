@@ -1,0 +1,36 @@
+﻿@model TermSessionWeightConfig
+
+<h2>Edit Score Weights</h2>
+
+<form asp-action="UpdateWeight" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label>Term</label>
+        <input asp-for="Term" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Session</label>
+        <input asp-for="Session" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>CBT Weight</label>
+        <input asp-for="CBTWeight" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="form-group">
+        <label>CA Weight</label>
+        <input asp-for="CAWeight" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger">
+        @Html.ValidationSummary()
+    </div>
+}

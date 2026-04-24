@@ -1,0 +1,41 @@
+﻿@model CBTWeightConfig
+@{
+    ViewData["Title"] = "Add CBT Weight";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="TermId"></label>
+        <select asp-for="TermId" asp-items="ViewBag.Terms" class="form-control">
+            <option value="">-- Select Term --</option>
+        </select>
+        <span asp-validation-for="TermId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ExamType"></label>
+        <select asp-for="ExamType" asp-items="ViewBag.ExamTypes" class="form-control">
+            <option value="">-- Select Exam Type --</option>
+        </select>
+        <span asp-validation-for="ExamType" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Weight"></label>
+        <input asp-for="Weight" class="form-control" type="number" step="0.01" min="0" max="1" />
+        <span asp-validation-for="Weight" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+

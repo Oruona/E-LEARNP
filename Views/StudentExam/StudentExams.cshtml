@@ -1,0 +1,90 @@
+﻿@model E_LEARNP.Models.ViewModel.StudentExamViewModel
+
+<h2>Welcome, @Model.FullName (@Model.Class)</h2>
+
+<div class="text-center">
+    <img src="@Model.PhotoUrl" alt="Profile Photo" class="img-thumbnail" style="max-height:150px;" />
+    <p>@Model.Username</p>
+</div>
+
+<hr />
+<h3>Available Exams</h3>
+<ul>
+    @foreach (var exam in Model.Exams)
+    {
+        <li>@exam.Subject - @exam.ExamType</li>
+    }
+</ul>
+
+<!-- Change Credentials Modal -->
+<button class="btn btn-primary" data-toggle="modal" data-target="#profileModal">Change Profile</button>
+
+<div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Update Profile</h5></div>
+            <div class="modal-body">
+                <form id="changeCredentialsForm" enctype="multipart/form-data">
+                    <input type="hidden" name="studentId" value="@Model.StudentId" />
+                    <div class="form-group">
+                        <label>New Username</label>
+                        <input type="text" name="newUsername" value="@Model.Username" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" name="currentPassword" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="newPassword" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Profile Photo</label>
+                        <input type="file" name="newPhoto" id="newPhoto" class="form-control" accept="image/*" />
+                    </div>
+                    <div class="text-center mt-2">
+                        <img id="photoPreview" src="@Model.PhotoUrl" class="img-thumbnail" style="max-height:150px;" />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveProfileBtn" class="btn btn-success">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@section Scripts {
+<script>
+    $("#newPhoto").on("change", function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $("#photoPreview").attr("src", e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    $("#saveProfileBtn").click(function () {
+        var formData = new FormData($("#changeCredentialsForm")[0]);
+        $.ajax({
+            url: '/StudentExam/UpdateProfile',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            }
+        });
+    });
+</script>
+}

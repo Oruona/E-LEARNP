@@ -1,0 +1,46 @@
+﻿@model IEnumerable<E_LEARNP.Models.Score>
+
+<h2>Your Exam Results</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No results yet.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Exam Type</th>
+                <th>Term</th>
+                <th>Session</th>
+                
+                <th>Submitted At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var result in Model)
+            {
+                <tr>
+                    <td>@result.Subject</td>
+                    <td>@result.ExamType</td>
+                    <td>@result.Term</td>
+                    <td>@result.Session</td>
+                    
+                    <td>@result.SubmittedAt.ToLocalTime().ToString("g")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @foreach (var result in Model)
+{
+    <div class="card mb-3 p-3">
+        <h5>@result.Subject</h5>
+        <p>Score: @result.CorrectAnswers / @result.TotalQuestions</p>
+        <p>Submitted: @result.SubmittedAt.ToLocalTime()</p>
+    </div>
+}
+
+}
+

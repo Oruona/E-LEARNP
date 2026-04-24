@@ -1,0 +1,30 @@
+﻿
+@model E_LEARNP.Models.ViewModel.PromotionDashboardViewModel
+
+<h2>Promotion Dashboard - @Model.Session</h2>
+
+@foreach (var form in Model.Forms)
+{
+    <h4>@form.FormName (@form.BaseClass - @form.Tag)</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Previous Form</th>
+                <th>From Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in form.Students)
+            {
+                <tr>
+                    <td>@student.StudentId</td>
+                    <td>@student.FullName</td>
+                    <td>@student.PreviousForm</td>
+                    <td>@student.FromDate.ToShortDateString()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

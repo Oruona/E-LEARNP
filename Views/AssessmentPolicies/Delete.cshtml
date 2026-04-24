@@ -1,0 +1,25 @@
+﻿@model E_LEARNP.Models.AssessmentPolicy
+
+<h2>Delete Assessment Policy</h2>
+
+<p>Are you sure you want to delete this policy?</p>
+
+<dl class="row">
+    <dt class="col-sm-2">Term</dt>
+    <dd class="col-sm-10">@Model.Term</dd>
+
+    <dt class="col-sm-2">Session</dt>
+    <dd class="col-sm-10">@Model.Session</dd>
+
+    <dt class="col-sm-2">Exam Types</dt>
+    <dd class="col-sm-10">@string.Join(", ", Model.ExamTypes.Select(e => e.ExamType.Name))</dd>
+
+    <dt class="col-sm-2">CA Titles</dt>
+    <dd class="col-sm-10">@string.Join(", ", Model.CATypes.Select(c => c.CATitleDefinition.Title))</dd>
+</dl>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

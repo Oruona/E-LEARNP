@@ -1,0 +1,32 @@
+﻿@model List<Session>
+    @{
+    ViewData["Title"] = "Sessions";
+    }
+
+
+
+    <h3>Academic Sessions</h3>
+
+    <table class="table">
+        <thead><tr><th>Name</th><th>Start</th><th>End</th></tr></thead>
+        <tbody>
+            @foreach (var session in Model)
+        {
+            <tr>
+                <td>@session.Name</td>
+                <td>@session.StartDate.ToShortDateString()</td>
+                <td>@session.EndDate.ToShortDateString()</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <form asp-action="CreateSession" method="post">
+        <h4>Create New Session</h4>
+        <input type="text" name="Name" placeholder="2025/2026" class="form-control mb-2" />
+        <input type="date" name="StartDate" class="form-control mb-2" />
+        <input type="date" name="EndDate" class="form-control mb-2" />
+        <button type="submit" class="btn btn-primary">Create</button>
+    </form>
+
+

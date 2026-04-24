@@ -1,0 +1,129 @@
+﻿@model IEnumerable<E_LEARNP.Models.Exam>
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Dashboard</h1>
+<@{
+var fullName = User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value ?? "Teacher";
+        }
+<h2>Welcome, @fullName 👩‍🏫</h2>
+
+
+<div class="card p-3 mt-3">
+    <p>You are logged in as <b>Teacher</b>.</p>
+    <ul>
+        <li><a asp-controller="ScheduledQuestions" asp-action="Index">Manage Scheduled Questions</a></li>
+        <li><a asp-controller="Exam" asp-action="ResultSheets">View Result Sheets</a></li>
+        <li><a asp-controller="Student" asp-action="List">View Students</a></li>
+    </ul>
+</div>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <label for="Subject">Subject:</label>
+        <select id="Subject" name="Subject" class="form-select"></select>
+    </div>
+    <div class="col-md-6">
+        <label for="Term">Term:</label>
+        <select id="Term" name="Term" class="form-select"></select>
+    </div>
+</div>
+
+<div class="mt-3">
+    <button type="button" id="filterBtn" class="btn btn-primary">Filter Exams</button>
+</div>
+
+<div id="loader" style="display:none;" class="mt-2 text-info">Loading filters...</div>
+
+<hr />
+
+<h4>Available Exams</h4>
+<div id="examResults">
+    <!-- Partial view content will be injected here -->
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            showLoadingIndicators();
+
+            $.ajax({
+                url: '/Teachers/GetFilterOptions',
+                method: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    populateSelect('#Subject', data.Subjects, 'Subject');
+                    populateSelect('#Term', data.Terms, 'Term');
+                },
+                error: function () {
+                    showErrorMessage('Failed to load filter options. Please try again.');
+                },
+                complete: function () {
+                    hideLoadingIndicators();
+                }
+            });
+
+            function populateSelect(selector, values, label) {
+                const select = $(selector);
+                select.empty();
+
+                if (!values || values.length === 0) {
+                    select.append(`<option value="">No ${label}s available</option>`);
+                    select.prop('disabled', true);
+                } else {
+                    select.append(`<option value="">-- Select ${label} --</option>`);
+                    values.forEach(val => {
+                        select.append(`<option value="${val}">${val}</option>`);
+                    });
+                    select.prop('disabled', false);
+                }
+            }
+
+            function showLoadingIndicators() {
+                $('#loader').show();
+                $('#Subject, #Term').prop('disabled', true);
+            }
+
+            function hideLoadingIndicators() {
+                $('#loader').hide();
+                $('#Subject, #Term').prop('disabled', false);
+            }
+
+            function showErrorMessage(message) {
+                alert(message); // Replace with toast if needed
+            }
+
+            $('#filterBtn').click(function () {
+                const filters = {
+                    Subject: $('#Subject').val(),
+                    Term: $('#Term').val()
+                };
+
+                if (!filters.Subject || !filters.Term) {
+                    showErrorMessage("Please select both Subject and Term.");
+                    return;
+                }
+
+                $.ajax({
+                    url: '/Teachers/TeacherExams',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(filters),
+                    success: function (html) {
+                        $('#examResults').html(html);
+                    },
+                    error: function () {
+                        $('#examResults').html('<div class="alert alert-danger">Could not retrieve exams.</div>');
+                    }
+                });
+            });
+        });
+    </script>
+}

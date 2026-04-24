@@ -1,0 +1,417 @@
+﻿@model E_LEARNP.Models.ViewModel.ViewByExamViewModel
+
+@{
+    var attemptId = Model.AttemptId;
+    var savedAnswersJson = Model.SavedAnswersJson ?? "{}";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Exam View</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .question-btn {
+            margin: 5px;
+            padding: 6px 12px;
+            border: none;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #28a745 !important;
+        }
+
+        .btn-warning {
+            background-color: #ffc107 !important;
+            color: black;
+        }
+
+        .question-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+            .question-card.active {
+                display: block;
+            }
+
+        .form-check {
+            margin-bottom: 8px;
+        }
+
+        .form-check-input {
+            margin-right: 6px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            cursor: pointer;
+            background-color: #444;
+            color: white;
+        }
+
+            .btn:hover {
+                background-color: #222;
+            }
+
+        .alert {
+            background-color: #f0f8ff;
+            padding: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        .review-section {
+            display: none;
+        }
+
+        .review-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Exam: @Model.ExamId</h2>
+
+    <div class="alert">
+        <strong>Time Left:</strong> <span id="countdown">--:--</span>
+        <button id="submitBtn" class="btn">Submit Now</button>
+       @*  <button id="finalSubmitBtn" class="btn" style="display:none;">Final Submit</button> *@
+
+    </div>
+
+    <!-- Question Palette -->
+    <div class="alert">
+        <h4>Question Palette</h4>
+        <div id="questionButtons">
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+                var q = Model.Questions[i];
+                <button type="button" class="question-btn" data-qindex="@i" id="btn_q@q.Id">@(i + 1)</button>
+            }
+        </div>
+    </div>
+
+    <!-- Questions -->
+    <div id="questionsWrapper">
+        @for (int i = 0; i < Model.Questions.Count; i++)
+        {
+            var q = Model.Questions[i];
+            var encodedQuestion = q.Question; // base64
+            var encodedOptions = string.Join("☀", q.Options); // joined with ☀
+
+            <div class="question-card" id="fr" data-qindex="@i" data-qid="@q.Id">
+                <div class="qtext">@encodedQuestion</div>
+                <div class="qopts">@encodedOptions</div>
+            </div>
+        }
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons" id="mainNav">
+        <button id="prevBtn" class="btn">Prev</button>
+        <button id="nextBtn" class="btn">Next</button>
+    </div>
+
+
+    <!-- Review Screen -->
+    <div id="reviewScreen" class="review-section">
+        <h4>Review Your Exam</h4>
+        <div class="alert">
+            ✅ Answered: <strong id="countAnswered">0</strong> &nbsp;
+            🟡 Unanswered: <strong id="countUnanswered">0</strong> &nbsp;
+            🔵 Not Visited: <strong id="countNotVisited">0</strong>
+        </div>
+        <div class="review-buttons" id="reviewButtons">
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+                var q = Model.Questions[i];
+                <button type="button" class="question-btn" data-qindex="@i" id="review_btn_q@q.Id">@(i + 1)</button>
+            }
+        </div>
+        <div class="nav-buttons">
+            <button id="backToExam" class="btn">Back to Exam</button>
+            <button id="finalSubmitBtn" class="btn">Final Submit</button>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let count=1;
+        const attemptId = @Model.AttemptId;
+        const savedAnswers = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.SavedAnswersJson ?? "{}"));
+
+        const totalQuestions = @Model.Questions.Count;
+        let currentIndex = 0;
+
+        function decodeBase64Html(encoded) {
+            try {
+                return decodeURIComponent(escape(window.atob(encoded)));
+            } catch {
+                return encoded;
+            }
+        }
+
+        $(document).ready(function () {
+            // Decode and render questions
+            $(".question-card").each(function () {
+                const $card = $(this);
+                const qid = $card.data("qid");
+                const rawQ = $card.find(".qtext").text().trim();
+                const rawOpts = $card.find(".qopts").text().trim();
+
+                const decodedQ = decodeBase64Html(rawQ);
+                const decodedOpts = rawOpts.split("☀").map(decodeBase64Html);
+
+                $card.find(".qtext").html(`<h5>Q${parseInt($card.data("qindex")) + 1}: ${decodedQ}</h5>`);
+                $card.find(".qopts").empty();
+
+                decodedOpts.forEach((opt, j) => {
+                    const inputId = `q${qid}_opt${j}`;
+                    $card.find(".qopts").append(`
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" name="answers[${qid}]" value="${opt}" id="${inputId}">
+                            <label for="${inputId}">${opt}</label>
+                        </div>
+                    `);
+                });
+            });
+
+            // Restore saved answers
+            const answers = JSON.parse(savedAnswers);
+            for (const [qid, ans] of Object.entries(answers)) {
+                $(`input[name="answers[${qid}]"][value="${ans}"]`).prop("checked", true);
+            }
+
+            showQuestion(0);
+            updateButtonColors();
+
+            function showQuestion(index) {
+                $(".question-card").removeClass("active").eq(index).addClass("active");
+                currentIndex = index;
+            }
+
+            function markVisited(index) {
+                const $card = $(".question-card").eq(index);
+                const qid = $card.data("qid");
+                const answered = $card.find("input[type=radio]:checked").length > 0;
+
+               if(answered){
+                 $(`#btn_q${qid}`).css("background-color", "green");
+
+                // $(`#btn_q${qid}, #review_btn_q${qid}`)
+                //     .removeClass("btn-primary")
+                    
+                //     .addClass(answered ? "btn-success" : "btn-warning");
+               }
+            }
+
+
+
+
+
+
+
+
+
+
+
+            function updateButtonColors() {
+                $(".question-card").each(function (i) {
+                    markVisited(i);
+                });
+                updateSummaryCounts();
+            }
+
+            function updateSummaryCounts() {
+                $("#countAnswered").text($("#reviewButtons .btn-success").length);
+                $("#countUnanswered").text($("#reviewButtons .btn-warning").length);
+                $("#countNotVisited").text($("#reviewButtons .btn-primary").length);
+            }
+
+            function collectAnswers() {
+                const answers = {};
+                $("input[type=radio]:checked").each(function () {
+                    const name = $(this).attr("name").match(/\d+/)[0];
+                    answers[name] = $(this).val();
+                });
+                return answers;
+            }
+
+            $("#nextBtn").click(() => {
+                markVisited(currentIndex);
+                if (currentIndex < totalQuestions - 1) showQuestion(currentIndex + 1);
+            });
+
+            $("#prevBtn").click(() => {
+                markVisited(currentIndex);
+                if (currentIndex > 0) showQuestion(currentIndex - 1);
+            });
+
+                   $(".question-btn").bind('click', function()
+         {
+           if(count==1){
+             this.style.backgroundColor='orange';
+           }
+            if(this.style.backgroundColor=='orange'){
+                 count=1
+             }
+
+
+
+             if(this.style.backgroundColor=='green'){
+                 count=2
+             }
+             if(count==2){
+
+                 this.style.backgroundColor=='green'
+
+
+             }
+                  markVisited(currentIndex);
+             showQuestion(parseInt($(this).data("qindex")));
+         });
+
+
+                   $(document).on("change", "input[type=radio]", function () {
+            const index = $(this).closest(".question-card").data("qindex");
+                    $(".question-btn").each(function () {
+            var text = $(this).text().trim();
+            if(text==index+1){
+                 this.style.backgroundColor='green';
+                 count=2;
+            }
+        });
+
+                $(document).on("click", "input[type=radio]", function () {
+            
+            const index = $(this).closest(".question-card").data("qindex");
+                    $(".question-btn").each(function () {
+            var text = $(this).text().trim();
+            if(text==index+1){
+                 this.style.backgroundColor='green';
+
+            }
+            
+        });
+        });
+
+
+
+
+           
+                markVisited(index);
+                updateSummaryCounts();
+           // small delay to ensure checked state is updated
+        });
+
+                   $("#submitBtn").click(() => {
+            updateButtonColors();
+            $("#questionsWrapper, #mainNav").hide(); // only hide main nav
+            $("#reviewScreen").show();
+        });
+
+
+            $("#backToExam").click(() => {
+                $("#reviewScreen").hide();
+                $("#questionsWrapper, .nav-buttons").show();
+                showQuestion(currentIndex);
+            });
+
+                   $("#finalSubmitBtn").click(function (e) {
+            e.preventDefault(); // Prevent form submission if inside a form
+
+            const answers = collectAnswers();
+            const payload = {
+                AttemptId: attemptId,
+                AnswersJson: JSON.stringify(answers)
+            };
+
+            $.ajax({
+                url: '@Url.Action("SubmitAnswers", "StudentExam")',
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(payload),
+                success: function () {
+                    alert("✅ Exam submitted successfully!");
+                    window.location.href = '@Url.Action("Results", "StudentExam")';
+                },
+                error: function (err) {
+                    console.error("Submit error:", err);
+                    alert("❌ Submit failed: " + (err.responseJSON?.message || "Unknown error"));
+                }
+            });
+        });
+
+            // Auto-save every 30 seconds
+            setInterval(() => {
+                const answers = collectAnswers();
+                $.ajax({
+                    url: '@Url.Action("AutoSaveAnswers", "StudentExam")',
+                    method: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ AttemptId: attemptId, AnswersJson: JSON.stringify(answers) }),
+                    error: function () {
+                        console.warn("Auto-save failed.");
+                    }
+                });
+            }, 30000);
+
+                  // Server-synchronized countdown timer using jQuery
+        const serverStart = @ViewBag.StartTime;
+        const serverEnd = @ViewBag.EndTimeMs + 2000;
+        const clientStart = Date.now();
+        const offset = clientStart - serverStart;
+        const countdownEl = $("#countdown");
+
+        const timer = setInterval(() => {
+            const now = Date.now();
+            const adjustedNow = now - offset;
+            const distance = serverEnd - adjustedNow;
+
+            if (distance <= 0) {
+                clearInterval(timer);
+                alert("⏰ Time is up! Auto-submitting your exam.");
+                $("#finalSubmitBtn").click();
+                return;
+            }
+
+            const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((distance / (1000 * 60)) % 60);
+            const seconds = Math.floor((distance / 1000) % 60);
+
+            const formattedTime =
+                (hours > 0 ? hours.toString().padStart(2, "0") + ":" : "") +
+                minutes.toString().padStart(2, "0") + ":" +
+                seconds.toString().padStart(2, "0");
+
+            countdownEl.text(formattedTime);
+        }, 1000);
+
+        });
+    </script>
+
+</body>
+</html>

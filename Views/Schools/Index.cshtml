@@ -1,0 +1,42 @@
+﻿@model IEnumerable<E_LEARNP.Models.School>
+
+<h2>Schools</h2>
+
+<a class="btn btn-primary mb-3" href="/Schools/Create">Add New School</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>City</th>
+            <th>Phone</th>
+            <th>Logo</th>
+            <th style="width: 250px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.City</td>
+                <td>@s.Phone</td>
+                <td>
+                    @if (s.Logo != null)
+                    {
+                        <img src="data:image/png;base64,@Convert.ToBase64String(s.Logo)" width="60" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">No Logo</span>
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-warning" href="/Schools/Edit/@s.Id">Edit</a>
+                    <a class="btn btn-sm btn-info" href="/SchoolSettings/Edit?schoolId=@s.Id">WhatsApp Settings</a>
+                    <a class="btn btn-sm btn-danger" href="/Schools/Delete/@s.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

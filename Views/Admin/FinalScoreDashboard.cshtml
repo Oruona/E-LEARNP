@@ -1,0 +1,75 @@
+﻿
+@{
+    ViewData["Title"] = "FinalScoreDashboard";
+}
+
+<h1>FinalScoreDashboard</h1>
+
+@{
+    ViewBag.Title = "Final Score Update Dashboard";
+    var weight = ViewBag.Weight as E_LEARNP.Models.TermSessionWeightConfig;
+    var preview = ViewBag.Preview as List<E_LEARNP.Models.ViewModel.ScorePreviewViewModel>;
+}
+
+<h2>Batch Final Score Update</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<form asp-action="FinalScoreDashboard" method="get">
+    <label>Term</label>
+    <select name="term">
+        @foreach (var t in ViewBag.Terms as List<string>)
+        {
+            <option value="@t" selected="@(t == Context.Request.Query["term"])">@t</option>
+
+        }
+    </select>
+
+    <label>Session</label>
+    <select name="session">
+        @foreach (var s in ViewBag.Sessions as List<string>)
+        {
+            <option value="@s" selected="@(s ==Context.Request.Query["session"])">@s</option>
+        }
+    </select>
+
+    <label>Subject</label>
+    <input type="text" name="subject" value="@ViewBag.Subject" required />
+
+    <label>Class</label>
+    <input type="text" name="className" value="@ViewBag.ClassName" required />
+
+    <button type="submit" class="btn btn-info">Preview Final Scores</button>
+</form>
+
+@if (weight != null && preview.Any())
+{
+    <h4 class="mt-4">Preview: Final Scores for @ViewBag.Subject - @ViewBag.ClassName</h4>
+    <p>Weights → CBT: @weight.CBTWeight | CA: @weight.CAWeight</p>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>Student Name</th><th>Computed Final Score</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in preview)
+            {
+                <tr>
+                    <td>@item.StudentName</td>
+                    <td>@item.FinalScore.ToString("0.##")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <form asp-action="TriggerFinalScoreUpdate" method="post">
+        <input type="hidden" name="term" value="@weight.Term" />
+        <input type="hidden" name="session" value="@weight.Session" />
+        <input type="hidden" name="subject" value="@ViewBag.Subject" />
+        <input type="hidden" name="className" value="@ViewBag.ClassName" />
+        <button type="submit" class="btn btn-primary">Apply Final Scores</button>
+    </form>
+}

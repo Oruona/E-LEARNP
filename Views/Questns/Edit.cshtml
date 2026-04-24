@@ -1,0 +1,171 @@
+﻿@model E_LEARNP.Models.Questn
+
+@{
+    ViewData["Title"] = "Edit Question";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Edit Question</h2>
+    <hr />
+
+    <form asp-action="Edit" id="editForm">
+        <input type="hidden" asp-for="id" />
+        <input type="hidden" name="SchoolId" value="@User.FindFirst("SchoolId")?.Value" />
+        <input type="hidden" name="Teacher" value="@User.FindFirst("FullName")?.Value" />
+
+        <div class="mb-3">
+            <label asp-for="Subject" class="form-label"></label>
+            <input asp-for="Subject" class="form-control" id="Subject" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Class" class="form-label"></label>
+            <input asp-for="Class" class="form-control" id="Class" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Session" class="form-label"></label>
+            <input asp-for="Session" class="form-control" id="Session" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Term" class="form-label"></label>
+            <input asp-for="Term" class="form-control" id="Term" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Examtype" class="form-label"></label>
+            <input asp-for="Examtype" class="form-control" id="Examtype" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Question" class="form-label">Question</label>
+            <textarea asp-for="Question" id="questionEditor" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="optns" class="form-label">Options</label>
+            <div id="optionsContainer">
+                @if (!string.IsNullOrEmpty(Model.optns))
+                {
+                    var options = Model.optns.Split('☀');
+                    for (int i = 0; i < options.Length; i++)
+                    {
+                        <div class="input-group mb-2 optionRow">
+                            <span class="input-group-text">@(Convert.ToChar(97 + i)))</span>
+                            <input type="text" name="Options[@i]" value="@options[i]" class="form-control optionInput" />
+                            <input type="radio" name="Answer" value="@options[i]" @(options[i] == Model.Answer ? "checked" : "") />
+                            <span class="ms-2">Correct</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger removeOption">Delete</button>
+                        </div>
+                    }
+                }
+            </div>
+            <button type="button" id="addOptionBtn" class="btn btn-outline-primary mt-2">Add Option</button>
+        </div>
+
+        <div class="form-group mt-3 d-flex gap-2">
+            <input type="submit" value="Save" class="btn btn-primary" />
+            <button type="button" id="previewBtn" class="btn btn-info">Preview</button>
+            <button type="button" id="resetBtn" class="btn btn-warning">Reset</button>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </form>
+
+    <div id="previewArea" class="d-none border p-3 bg-light mt-3"></div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/tinymice/js/tinymce/tinymce.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            tinymce.init({
+                selector: '#questionEditor',
+                height: 250,
+                menubar: false,
+                plugins: 'lists link code fullscreen',
+                toolbar: 'undo redo | bold italic | bullist numlist | alignleft aligncenter alignright | code fullscreen'
+            });
+
+            function collectOptions() {
+                const options = [];
+                $('#optionsContainer .optionInput').each(function () {
+                    const val = $(this).val().trim();
+                    if (val) options.push(val);
+                });
+                return options;
+            }
+
+            function getAnswer() {
+                return $('input[name="Answer"]:checked').val();
+            }
+
+            // Add new option dynamically
+            $('#addOptionBtn').click(function () {
+                const index = $('#optionsContainer .optionRow').length;
+                const label = String.fromCharCode(97 + index); // a, b, c...
+                const newOption = `
+                    <div class="input-group mb-2 optionRow">
+                        <span class="input-group-text">${label})</span>
+                        <input type="text" name="Options[${index}]" class="form-control optionInput" />
+                        <input type="radio" name="Answer" value="" />
+                        <span class="ms-2">Correct</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger removeOption">Delete</button>
+                    </div>`;
+                $('#optionsContainer').append(newOption);
+            });
+
+            // Remove option
+            $(document).on('click', '.removeOption', function () {
+                $(this).closest('.optionRow').remove();
+                // Re-label options after removal
+                $('#optionsContainer .optionRow').each(function (i) {
+                    $(this).find('.input-group-text').text(String.fromCharCode(97 + i) + ")");
+                    $(this).find('.optionInput').attr("name", "Options[" + i + "]");
+                });
+            });
+
+            // Preview button
+            $('#previewBtn').click(function () {
+                const question = tinymce.get("questionEditor").getContent({ format: "html" }).trim();
+                const options = collectOptions();
+                const answer = getAnswer();
+
+                if (!question || options.length === 0) {
+                    alert("Enter question and options before previewing");
+                    return;
+                }
+
+                let previewHtml = `<h5>Preview</h5>
+                    <p><strong>Question:</strong></p>
+                    <div class="border p-2 mb-2">${question}</div>
+                    <p><strong>Options:</strong></p><ul>`;
+
+                options.forEach(opt => {
+                    if (opt === answer) {
+                        previewHtml += `<li class="text-success fw-bold">${opt} (Correct)</li>`;
+                    } else {
+                        previewHtml += `<li>${opt}</li>`;
+                    }
+                });
+
+                previewHtml += `</ul>
+                    <p><strong>Answer:</strong></p>
+                    <div class="border p-2 text-success">${answer || "None selected"}</div>`;
+
+                $('#previewArea').removeClass('d-none').html(previewHtml);
+            });
+
+            // Reset button
+            $('#resetBtn').click(function () {
+                tinymce.get("questionEditor").setContent("");
+                $('#optionsContainer').empty();
+                $('#previewArea').addClass('d-none').html("");
+            });
+        });
+    </script>
+}

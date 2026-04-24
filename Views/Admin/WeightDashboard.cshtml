@@ -1,0 +1,39 @@
+﻿@model E_LEARNP.Models.ViewModel.WeightDashboardViewModel
+
+<h2>Score Weight Configuration Dashboard</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Term</th>
+            <th>Session</th>
+            <th>CBT Weight</th>
+            <th>CA Weight</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var config in Model.Configs)
+        {
+            <tr>
+                <td>@config.Term</td>
+                <td>@config.Session</td>
+                <td>@config.CBTWeight</td>
+                <td>@config.CAWeight</td>
+                <td>
+                    <a asp-action="EditWeight" asp-route-id="@config.Id">Edit</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Add New Weight Configuration</h3>
+<form asp-action="SaveTermSessionWeight">
+    <input type="text" name="Term" placeholder="Term" />
+    <input type="text" name="Session" placeholder="Session" />
+    <input type="number" step="0.01" name="CBTWeight" placeholder="CBT Weight" />
+    <input type="number" step="0.01" name="CAWeight" placeholder="CA Weight" />
+    <button type="submit">Save</button>
+</form>
+

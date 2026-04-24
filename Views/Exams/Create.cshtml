@@ -1,0 +1,478 @@
+﻿@model E_LEARNP.Models.Exam
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        padding-top: 60px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.8);
+    }
+
+    .modal-content {
+        margin: auto;
+        display: block;
+        max-width: 90%;
+        max-height: 90%;
+    }
+
+    .close {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #fff;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    /* Limit column widths */
+    #questionTable td:nth-child(2), /* Question column */
+    #questionTable td:nth-child(3) /* Answer column */ {
+        max-width: 250px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis; /* show "..." for long text */
+    }
+
+    /* Options column hidden by default */
+    #questionTable .options-column {
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Resize base64 images */
+    #questionTable td img {
+        max-width: 250px; /* smaller thumbnail */
+        max-height: 250px;
+        object-fit: contain;
+    }
+
+
+
+
+
+    #questionTable {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+    }
+
+        #questionTable th {
+            background-color: #f2f2f2;
+            text-align: left;
+            padding: 10px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        #questionTable td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        /* Zebra striping */
+        #questionTable tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        /* Hover effect */
+        #questionTable tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Highlight scheduled rows */
+        #questionTable tr.scheduled-row {
+            background-color: #e6ffe6 !important;
+        }
+
+    /* Buttons */
+    .add-btn {
+        padding: 4px 10px;
+        border: none;
+        border-radius: 4px;
+        color: #fff;
+        cursor: pointer;
+    }
+
+        .add-btn[style*="green"] {
+            background-color: #5cb85c !important; /* nicer green */
+        }
+
+        .add-btn[style*="red"] {
+            background-color: #d9534f !important; /* nicer red */
+        }
+
+
+
+
+
+
+</style>
+<h1>Create</h1>
+
+<h4>Exam</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="ExamId" class="control-label"></label>
+                <input asp-for="ExamId" class="form-control" />
+                <span asp-validation-for="ExamId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Subject" class="control-label"></label>
+                <input asp-for="Subject" class="form-control" />
+                <span asp-validation-for="Subject" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Class" class="control-label"></label>
+                <input asp-for="Class" class="form-control" />
+                <span asp-validation-for="Class" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+
+                <label>Sessions</label>
+                <select name="Session" class="form-control" asp-items="ViewBag.Sessions">
+                    <option value="">-- Select Session --</option>
+                </select>
+                @*<label asp-for="Session" class="control-label"></label>
+                <input asp-for="Session" class="form-control" />
+                <span asp-validation-for="Session" class="text-danger"></span>*@
+            </div>
+            @*<div class="mb-3">
+        <label>Terms</label>
+        <select name="TermId" id="termSelector" class="form-control" required>
+            @foreach (var Term in ViewBag.Terms)
+            {
+                <option value="@Term.Id">@Term.TermName</option>
+            }
+        </select>
+    </div>*@
+            <div class="form-group">
+                <label>Terms</label>
+                <select name="Term" class="form-control" asp-items="ViewBag.Terms">
+                    <option value="">-- Select Term --</option>
+                </select>
+
+
+                @* <label asp-for="Term" class="control-label"></label>
+                <input asp-for="Term" class="form-control" />
+                <span asp-validation-for="Term" class="text-danger"></span>*@
+            </div>
+            <div class="form-group">
+                <label asp-for="StartDate" class="control-label"></label>
+                <input asp-for="StartDate" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndDate" class="control-label"></label>
+                <input asp-for="EndDate" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label"></label>
+                <input asp-for="StartTime" type="time" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DurationInMinutes" class="control-label"></label>
+                <input asp-for="DurationInMinutes" class="form-control" />
+                <span asp-validation-for="DurationInMinutes" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Teacher" class="control-label"></label>
+                <input asp-for="Teacher" class="form-control" />
+                <span asp-validation-for="Teacher" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsFinalized" /> @Html.DisplayNameFor(model => model.IsFinalized)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="ExamType" class="control-label"></label>
+                <input asp-for="ExamType" class="form-control" />
+                <span asp-validation-for="ExamType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+<button id="createExamBtn">➕ Create New Exam</button>
+<div id="questionScheduler" style="display:block;">
+    <h4>Scheduling Exam for: <span id="examIdLabel"></span></h4>
+    <table id="questionTable" class="table">
+        <thead>
+            <tr><th>QuestionId</th><th>Question</th><th>Answer</th><th>Actions</th></tr>
+        </thead>
+
+    </table>
+    @* <button id="addQuestionBtn">➕ Add Question</button>*@
+</div>
+<!-- Image Modal -->
+<div id="imgModal" class="modal" style="display:none;">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="modalImg">
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<script src="~/tinymice/js/tinymce/tinymce.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+         $(document).ready(function () {
+
+    $('#createExamBtn').on('click', function () {
+      //   alert("ok");
+      // alert($('#Subject').val())
+
+
+       var person = {
+             Subject:"",
+      Class:"" ,
+         Session :"",
+         Term :"",
+     Startdate:"",
+      Enddate:"",
+      StartTime:"",
+     DurationInMinutes:"",
+     Teacher:"",
+
+     IsFinalized:false,
+     ExamType:""
+            };
+
+
+       person.Subject= $('#Subject').val(),
+        person.Class= $('#Class').val(),
+         person.Session = $('select[name="Session"]').val(),
+
+           person.Term = $('select[name="Term"]').val(),
+
+          person.StartDate = $('#StartDate').val(),
+         person.EndDate = $('#EndDate').val(),
+         person.StartTime = $('#StartTime').val(),
+         person.DurationInMinutes = parseInt($('#DurationInMinutes').val()),
+           person.Teacher= $('#Teacher').val(),
+           person.IsFinalized = false,
+            person.ExamType = $('#ExamType').val()
+
+
+       $.ajax({
+             url: '/Exams/CreateExam',
+           type: 'POST',
+
+           data:person,
+
+            success: function (ExamId) {
+                // alert(ExamId);
+
+                localStorage.setItem("currentExamId", ExamId);
+                $('#examIdLabel').text(ExamId);
+                $('#questionScheduler').show();
+                 sched(ExamId);
+             },
+            error: function (xhr, status, error) {
+                alert("Error: " + xhr.responseText);
+            }
+        });
+        });
+
+        function sched(ExamId){
+       var ar=[];
+      var cont=0;
+        $.get(`/Exams/GetQuestionsWithScheduleStatus?examId=${ExamId}`, function (questions) {
+        const tbo = $('#questionTable');
+        const Heading1="QuestionId";
+        const Heading2="Question";
+        const Heading3="Answer";
+         const Heading4="options";
+        const Heading5="Actions";
+
+        tbo.empty();
+       tbo.append(`
+       <thead>
+       <tr>
+           <th>${Heading1}</th>
+           <th>${Heading2}</th>
+           <th>${Heading3}</th>
+           <th class="options-column" style="display:none;">${Heading4}</th>
+           <th>${Heading5}</th>
+
+
+    </tr>
+       </thead>
+       `);
+        questions.forEach(q => {
+            const label = q.IsScheduled ? "Added" : "Add";
+            const color = q.IsScheduled ? "green" : "red";
+            const title = q.IsScheduled ? "Remove this question" : "Add this question";
+           const safeOptions = q.optns ? $('<div>').text(q.optns).html() : "";
+    const safeQuest = q.Question ? $('<div>').text(q.Question).html() : "";
+    const safeAnswer = q.Answer ? $('<div>').text(q.Answer).html() : "";
+            // alert(q.Question);
+    @*alert(q.IsScheduled);*@
+                if (q.IsScheduled) {
+        ar.push(q.id);
+    }
+
+
+
+
+
+            tbo.append(`
+                <tr>
+                    <td>${q.id}</td>
+                    <td>${q.Question}</td>
+                    <td>${q.Answer}</td>
+                    <td class="options-column" style="display:none;">${q.optns}</td>
+                    <td>
+                        <button class="btn btn-sm add-btn"
+                                style="background-color:${color}"
+                                data-id="${q.id}"
+                                data-question="${safeQuest}"
+                                data-options="${safeOptions}"
+                                data-answer="${safeAnswer}"
+                                title="${title}">
+                           ${label}
+
+                        </button>
+                    </td>
+                </tr>
+            `);
+
+        });
+
+    });
+        $('td img').css({
+        maxWidth: '80px',
+        maxHeight: '80px',
+        objectFit: 'contain'
+    });
+
+        $('#questionTable td').each(function() {
+        const text = $(this).text();
+        if (text.length > 50) { // only add tooltip for long text
+            $(this).attr('title', text);
+        }
+    });
+
+    @*for(var i = 0; i<ar.length;i++){
+alert(ar[0]);
+
+};*@
+    };
+    $(document).on('click', '.add-btn', function () {
+         var base64Question = $(this).closest('tr').find('td:eq(1)').html();
+
+        var base64Answer = $(this).closest('tr').find('td:eq(2)').html();
+         var base64options= $(this).closest('tr').find('td:eq(3)').html();
+        const btn = $(this);
+        // alert(btn.text());
+        const examId = localStorage.getItem("currentExamId");
+
+
+
+
+
+       if (btn.text().trim() === "Add") {
+           // alert("ok" +  base64options);
+            var q = {
+                QuestionId: btn.data('id'),
+                ExamId: examId,
+                Question:base64Question,
+                Options:base64options,
+                Answer: base64Answer
+
+            };
+
+            $.post('/ScheduledQuestions/Add', q, function () {
+                btn.text("Added").css("background-color", "green").attr("title", "Remove this question");
+            });
+        } else {
+            // alert("ready");
+            var remove={
+                 QuestionId: btn.data('id'),
+                ExamId: examId,
+                Question:base64Question,
+                Options:base64options,
+                Answer: base64Answer
+
+            };
+
+
+
+          $.post('/ScheduledQuestions/RemoveQ', remove, function () {
+                btn.text("Add").css("background-color", "red").attr("title", "Add this question");
+            });
+
+
+        };
+             // Auto-load scheduler if redirected with ExamId
+           
+
+    });
+     var examIdFromServer = '@(ViewBag.ExamId ?? "")';
+            if (examIdFromServer) {
+                localStorage.setItem("currentExamId", examIdFromServer);
+                $('#examIdLabel').text(examIdFromServer);
+                $('#questionScheduler').show();
+                sched(examIdFromServer);
+            }
+
+
+
+            // When any image in the table is clicked
+    $(document).on('click', '#questionTable td img', function() {
+        $('#imgModal').show();
+        $('#modalImg').attr('src', $(this).attr('src'));
+    });
+
+    // Close modal with the "×" button
+    $('.close').on('click', function() {
+        $('#imgModal').hide();
+    });
+
+    // Close when clicking outside the image
+    $('#imgModal').on('click', function(e) {
+        if (e.target.id === 'imgModal') {
+            $(this).hide();
+        }
+    });
+
+    // ✅ Close when pressing Esc
+    $(document).on('keydown', function(e) {
+        if (e.key === "Escape") {
+            $('#imgModal').hide();
+        }
+    });
+
+
+
+        });
+</script>

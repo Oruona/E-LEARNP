@@ -1,0 +1,85 @@
+﻿@model E_LEARNP.Models.ViewModel.BroadsheetFinalViewModel
+
+@{
+    Layout = null; // or your shared layout
+}
+
+<style>
+    .rank-gold {
+        background-color: #ffd700 !important;
+        font-weight: bold;
+    }
+
+    .rank-silver {
+        background-color: #c0c0c0 !important;
+        font-weight: bold;
+    }
+
+    .rank-bronze {
+        background-color: #cd7f32 !important;
+        font-weight: bold;
+    }
+
+    .text-danger {
+        color: #dc3545;
+    }
+
+    .text-success {
+        color: #28a745;
+    }
+</style>
+
+<h4>Broadsheet: @Model.Scope.ClassName</h4>
+<p><strong>Term:</strong> @Model.Scope.Term &nbsp; | &nbsp; <strong>Session:</strong> @Model.Scope.Session</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            @foreach (var subject in Model.Scope.Subjects)
+            {
+                <th>@subject</th>
+            }
+            <th>Total</th>
+            <th>Average</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model.Students)
+        {
+            var rankClass = student.Rank switch
+            {
+                1 => "rank-gold",
+                2 => "rank-silver",
+                3 => "rank-bronze",
+                _ => ""
+            };
+
+            <tr class="@rankClass">
+                <td>@student.Rank</td>
+                <td>@student.StudentName</td>
+
+                @foreach (var subject in Model.Scope.Subjects)
+                {
+                    var score = student.SubjectScores.ContainsKey(subject) && student.SubjectScores[subject].HasValue
+                    ? student.SubjectScores[subject].Value
+                    : (decimal?)null;
+
+                    var scoreClass = score.HasValue
+                    ? score.Value >= 70 ? "text-success"
+                    : score.Value < 40 ? "text-danger"
+                    : ""
+                    : "";
+
+                    <td class="@scoreClass">
+                        @(score.HasValue? score.Value.ToString("0.##") : "--")
+                    </td>
+                }
+
+                <td>@student.TotalScore.ToString("0.##")</td>
+                <td>@student.AverageScore.ToString("0.##")</td>
+            </tr>
+        }
+    </tbody>
+</table>

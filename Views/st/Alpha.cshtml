@@ -1,0 +1,342 @@
+﻿
+@{
+    ViewBag.Title = "Alpha";
+}
+<style>
+   body{
+background-color:white;
+
+   }
+    table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+        border-color: #96D4D4;
+    }
+
+    th, td {
+        padding: 30px;
+   width:auto;
+        }
+
+    #t {
+        margin-left: 350px;
+        width: 400px;
+    }
+
+   /* #g {
+        margin-left: 200px;
+        width: 200px;
+        height: 100px;
+        background-color: red
+    }
+*/
+    img {
+        margin-left: 230px;
+        width: 50px;
+        height: 50px;
+    }
+
+   /* #m {
+        margin-left: 150px;
+    }  */   
+</style>
+<form>
+    <input id="b" class="btn btn-primary btn-lg" value="Show" type="button" />
+    <div><div id="dv"><table id="mt" class="table-condensed">@Html.Raw(@ViewData["recod"])</table></div></div>
+    <div id="t"></div>
+    @*<p></p>
+    <p></p>
+    <div><div id="dvd"><table id="nt" class="table-condensed">@Html.Raw(@ViewData["recod"])</table></div></div>*@
+
+   
+    </form>
+
+@*<input id="dt1" type="date" />
+<input id="dt2" type="time" />
+<input id="dt3" type="datetime" />
+<input id="dt4" type="datetime-local" />
+<input id="dt5" type="week" />
+<input id="dt6" type="month" />*@
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    $(document).ready(function () {
+
+
+       
+       
+
+
+
+
+
+
+        var Scores = [];
+        var pos = [];
+        var poss = [];
+        var rows = [];
+        var Scor = [];
+        var scr = [];
+        /* var po = 0;*/
+        var b = 0;
+        var th;
+        var trows;
+        var subjlist = [];
+        var grade = "";
+        var REM = "";
+        var K = 0;
+   
+
+        $("#b").click(function () {
+            $("#dv").css({ "display": "none" });
+           
+
+            var tab = document.getElementById("mt")
+
+            th = document.querySelectorAll("table th")
+
+            for (var j = 2; j < th.length - 3; j++) {
+
+                subjlist[j] = th[j].textContent;
+
+
+
+            }
+
+
+
+
+
+
+
+            rows = document.querySelectorAll("table tr")
+            /* alert(rows.length);*/
+           
+
+
+
+
+
+
+            for (var i = 1; i < rows.length; i++) {
+
+               /* alert(i);*/
+
+                for (var j = 1; j < th.length; j++) {
+
+                    Scores[j] = rows[i].childNodes[j].textContent;
+
+
+
+                }
+               
+                tabs(Scores)
+            }
+
+
+
+
+        });
+
+        var sot = {
+            row: 0,
+            p: 0
+        };
+
+
+
+
+        function Sot(row, p) {
+            this.row = row;
+            this.p = p;
+
+        }
+
+        function Sk(w,b) {
+           
+            pos = [];
+            poss = [];
+
+            //if (b == "--" ) {
+
+            //    b = 0;
+
+            //}
+
+
+
+
+
+                for (var i = 1; i < rows.length; i++) {
+
+                    var pi = rows[i].childNodes[w].textContent;
+                    if (pi == "--") {
+
+                        pi = 0;
+
+
+                    }
+                    
+                    var st = new Sot(rows[i], pi);
+
+                    pos.push(st)
+                }
+                surt();
+            for (var j = 0; j < pos.length; j++) {
+
+                        if (b == pos[j].p) {
+
+                            b = j;
+
+                            return b;
+                        }
+
+
+                    }
+
+            function surt() {
+                pos = pos.sort((a, b) => b.p - a.p);
+
+                     }
+
+
+
+
+
+
+            
+
+
+
+
+
+
+
+
+          
+            
+
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+       
+
+
+
+        function tabs() {
+           
+            
+
+           
+           var  name = Scores [1];
+         
+  var Total = Scores[th.length - 3];
+            var Average = Scores[th.length - 2];
+            var Grade = Scores[th.length - 1];
+            var grade = "";
+            /* alert("name:" + name);*/
+
+             var trow = "<table class=\"table-condensed\">";
+            trow += '<img src="../A.png" alt="Appended Image" style="margin: 10px;">';
+    trow +="<p id=\"m\">"+"SS3 Mock Examination Results"+"</p>";
+   trow +="<p id=\"N\">"+"<span>"+"Students name: "+"</span>"+name+"</p>";
+            trow += "<th>" + " SUBJECTS" + "</th>" + "<th>" + "SCORES" + "</th>" + "<th>" + "MAXIMUN MARKS" + "</th>" + "<th>" + "GRADES" + "</th>" + "<th> " + "Subject Position" + "</th >"
+
+          
+            for (var i = 2; i < th.length - 3; i++) {
+             var po = Sk(i,Scores[i])
+                po = po + 1;
+            /* var po = Sk(i);*/
+                //var w = i
+                //Sk(w);
+            /*alert(pos[1].p);*/
+                if (Scores[i] == 0) {
+
+                    grade = "F";
+
+
+
+                }
+                else if (Scores[i] > 0 && Scores[i] < 50) {
+
+                    grade = "F";
+                }
+                else if (Scores[i] >= 50 && Scores[i] <= 59) {
+
+                    grade = "C";
+                }
+                else if (Scores[i] >= 60 && Scores[i] <= 69) {
+
+                    grade = "B1";
+                }
+                else if (Scores[i] > 69 && Scores[i] <= 79) {
+
+                    grade = "B2";
+                }
+                else if (Scores[i] > 79 && Scores[i] <= 89) {
+
+                    grade = "A2";
+                }
+                else if (Scores[i] > 89 && Scores[i] <= 100) {
+
+                    grade = "A1";
+                }
+                else {
+
+                    grade = "--";
+                    po = "--";
+                }
+
+               
+
+
+
+
+                trow += "<tr>" + "<td>" + subjlist[i] + "</td>" + "<td>" + Scores[i] + "</td>" + "<td>" + 100 + "</td>" + "<td>" + grade + "</td>" + "<td>" + po+ "</td>";
+                trow += "</tr>";
+
+
+
+            }
+            trow += "</table>";
+            $("#t").append(trow);
+            $("#t").append("</br>");
+
+            
+
+        }
+
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>

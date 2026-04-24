@@ -1,0 +1,194 @@
+﻿
+@{
+    ViewData["Title"] = "Scheduled Questions";
+    var examId = ViewBag.ExamId;
+}
+
+<h2>Scheduled Questions for Exam @examId</h2>
+
+<div id="dv1">
+    <table id="questionTable">
+        <thead>
+            <tr>
+                <th>Questions</th>
+                <th>options</th>
+                <th>check</th>
+                <th>answers</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    </div>
+<div id="questionButtons" class="mb-3"></div>
+
+<div id="displayArea" class="card p-3">
+    <h5 id="currentQuestion" class="mb-3"></h5>
+    <div id="optionsContainer" class="options-grid"></div>
+    <div class="mt-3">
+        <button id="prevBtn" class="btn btn-sm btn-secondary">Previous</button>
+        <button id="nextBtn" class="btn btn-sm btn-secondary">Next</button>
+        <button id="submitBtn" class="btn btn-sm btn-success float-end">Submit</button>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+   <script>
+$(document).ready(function () {
+    const examId = '@examId';
+    let currentIndex = 0;
+    let studentAnswers = {};  // { questionIndex: chosenOptionIndex }
+
+    if (!examId) {
+        alert("No Exam ID provided.");
+        return;
+    }
+
+    $.get(`/ScheduledQuestions/GetByExamId?examId=${examId}`, function (questions) {
+        const tbody = $('#questionTable tbody');
+        tbody.empty();
+
+        questions.forEach(q => {
+            tbody.append(`
+                <tr>
+                    <td>${q.question}</td>
+                    <td>${q.options}</td>
+                    <td></td>
+                    <td>${q.answer}</td>
+                </tr>
+            `);
+        });
+
+        const $rows = $('#questionTable tbody tr');
+        $('#questionButtons').empty();
+
+        $rows.each(function (i) {
+            const btn = $(`<button class="q-btn btn btn-sm btn-outline-primary m-1">Q${i + 1}</button>`);
+            btn.on('click', function () { renderQuestion(i); });
+            $('#questionButtons').append(btn);
+        });
+
+        // --- render a question ---
+        function renderQuestion(index) {
+            currentIndex = index;
+            const row = $rows.eq(index);
+            const questionHtml = row.find('td').eq(0).html();
+            const optionsHtml = row.find('td').eq(1).html();
+
+            $('#currentQuestion').html(questionHtml);
+            renderOptions(optionsHtml, index);
+        }
+
+        // --- render options ---
+        function renderOptions(optionsHtml, qIndex) {
+            const container = $('#optionsContainer');
+            container.empty();
+
+            const optionParts = optionsHtml.split('☀');
+            optionParts.forEach((optHtml, i) => {
+                const radio = $(`<input type="radio" name="option${qIndex}" value="${i}">`);
+                if (studentAnswers[qIndex] === i) {
+                    radio.prop("checked", true);
+                }
+                radio.on("change", function () {
+                    studentAnswers[qIndex] = i; // save answer
+                });
+
+                const label = $('<label class="option-item"></label>')
+                    .append(radio)
+                    .append(optHtml);
+
+                container.append(label);
+            });
+        }
+
+        // --- navigation ---
+        $('#nextBtn').click(function () {
+            if (currentIndex < $rows.length - 1) {
+                renderQuestion(currentIndex + 1);
+            }
+        });
+        $('#prevBtn').click(function () {
+            if (currentIndex > 0) {
+                renderQuestion(currentIndex - 1);
+            }
+        });
+
+        // --- submit answers ---
+        $('#submitBtn').click(function () {
+            const payload = {
+                examId: examId,
+                answers: studentAnswers
+            };
+            $.ajax({
+                url: '/Exams/SubmitAnswers',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function (resp) {
+                    alert("Exam submitted successfully!");
+                    window.location.href = "/Home/Index";
+                },
+                error: function () {
+                    alert("Error submitting exam.");
+                }
+            });
+        });
+
+        // start with first question
+        renderQuestion(0);
+    });
+});
+</script>
+
+    <style>
+       table{
+           display: none;
+       }
+        
+        .option-block {
+            margin-bottom: 5px;
+        }
+
+        img {
+            max-width: 150px;
+            max-height: 150px;
+        }
+
+        td {
+            vertical-align: top;
+            padding: 8px;
+        }
+        .option-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+     .option-item input[type="radio"] {
+    transform: scale(1.2); /* slightly bigger radio button */
+}
+.options-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #f8f9fa;
+}
+
+    </style>
+
+

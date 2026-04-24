@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - E_LEARNP</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">E_LEARNP</a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex flex-sm-row-reverse">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                           
+@* var fullName = User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value ?? "Teacher";
+        
+                            <li class="nav-item">
+                                <span class="nav-link">Welcome, @fullName 👩‍🏫!</span>
+                            </li> *@
+
+                            @* ✅ Student-only menu *@
+                            @if (User.IsInRole("Student"))
+                            {
+                                var fullName = User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value ?? "Student";
+
+                                <li class="nav-item">
+                                    <span class="nav-link">Welcome, @fullName 👩‍🏫!</span>
+                                </li>
+                                
+                                
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="StudentExam" asp-action="Index">My Exams</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="StudentExam" asp-action="Results">My Results</a>
+                                </li>
+                            }
+
+                            @* ✅ Teacher-only menu *@
+                            @if (User.IsInRole("Teacher"))
+                            {
+                                var fullName = User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value ?? "Teacher";
+
+                                <li class="nav-item">
+                                    <span class="nav-link">Welcome, @fullName 👩‍🏫!</span>
+                                </li>
+                                
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Teachers" asp-action="Dashboard">Dashboard</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="ScheduledQuestions" asp-action="Index">Manage Questions</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Exam" asp-action="ResultSheets">Result Sheets</a>
+                                </li>
+                                @* <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="stuts" asp-action="Create">Student</a>
+                                </li> *@
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Register_Student" asp-action="Create">Register</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Questns" asp-action="Create">Question</a>
+                                </li>
+                                @* <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="st" asp-action="Alpha">Results</a>
+                                </li> *@
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Exams" asp-action="Create">Exams</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="ScheduledQuestions" asp-action="Create">ScheduledQuestions</a>
+                                </li>
+
+                                 <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Terms" asp-action="Create">CreTm</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Sessions" asp-action="Create">ADDSect</a>
+                                    </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Choose" asp-action="Create">Select</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Forms" asp-action="Create">Forms</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Student" asp-action="Assign">Assign-Class</a>
+                                </li>
+
+                                 <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Teachers" asp-action="SelectTermSession">BrSeTS</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="CATitleDefinitions" asp-action="Create">CA</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="TeacherAdmin" asp-action="ManageAssignments">ManageAssignments</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="SubJects" asp-action="Create">AddSubjects</a>
+                                   
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="AssessmentPolicies" asp-action="Create">Policies</a>
+                                    
+                                </li>
+                                
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Teachers" asp-action="DebugScoreAssignments">Debug</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="TeacherScores" asp-action="BroadsheetForm1">BroadsheetForm</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="TeacherScores" asp-action="BroadsheetForm">Broadsheet</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Register_Student" asp-action="Create">Register</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Teachers" asp-action="Create">RegisterTeachers</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Terms" asp-action="Index">Policy</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="EssayQuestions" asp-action="CreateQuestion">CreateEssay</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="EssayExams" asp-action="CreateExam">CreateExam</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Schools" asp-action="Create">CreateSchool</a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Auth" asp-action="Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            </li>
+                            
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - E_LEARNP - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,47 @@
+﻿
+@{
+    ViewData["Title"] = "CreateMarkDistribution";
+}
+
+<h1>CreateMarkDistribution</h1>
+
+@model E_LEARNP.Models.GlobalMarkDistribution
+
+<h2>Create Mark Distribution</h2>
+
+<form asp-action="CreateMarkDistribution" method="post">
+    <div class="mb-3">
+        <label class="form-label">Session</label>
+        <input asp-for="Session" class="form-control" />
+        <span asp-validation-for="Session" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Term</label>
+        <input asp-for="Term" class="form-control" />
+        <span asp-validation-for="Term" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">CBT Max Score</label>
+        <input asp-for="CbtMaxScore" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Essay Max Score</label>
+        <input asp-for="EssayMaxScore" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">CBT Weight (%)</label>
+        <input asp-for="CbtWeight" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Essay Weight (%)</label>
+        <input asp-for="EssayWeight" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="MarkDistributions" class="btn btn-secondary">Cancel</a>
+</form>

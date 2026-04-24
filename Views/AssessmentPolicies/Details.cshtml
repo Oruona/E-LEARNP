@@ -1,0 +1,31 @@
+﻿@model E_LEARNP.Models.AssessmentPolicy
+
+<h2>Assessment Policy Details</h2>
+
+<div>
+    <h4>Policy</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Term</dt>
+        <dd class="col-sm-10">@Model.Term</dd>
+
+        <dt class="col-sm-2">Session</dt>
+        <dd class="col-sm-10">@Model.Session</dd>
+
+        <dt class="col-sm-2">Exam Types</dt>
+        <dd class="col-sm-10">
+            @string.Join(", ", Model.ExamTypes.Select(e => e.ExamType.Name))
+        </dd>
+
+        <dt class="col-sm-2">CA Titles</dt>
+        <dd class="col-sm-10">
+            @string.Join(", ", Model.CATypes.Select(c => c.CATitleDefinition.Title))
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

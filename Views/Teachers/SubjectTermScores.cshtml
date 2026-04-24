@@ -1,0 +1,88 @@
+﻿@model E_LEARNP.Models.ViewModel.DynamicExamScoreViewModel
+@{
+    ViewData["Title"] = "Subject Term Scores";
+}
+
+<h2>Broadsheet: @Model.Subject - @Model.ClassName</h2>
+<h4>Term: @Model.Term | Session: @Model.Session</h4>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<form method="post" asp-action="SubmitToAdmin">
+    <input type="hidden" name="subject" value="@Model.Subject" />
+    <input type="hidden" name="term" value="@Model.Term" />
+    <input type="hidden" name="session" value="@Model.Session" />
+    <input type="hidden" name="className" value="@Model.ClassName" />
+
+    @foreach (var examId in Model.SelectedExamIds)
+    {
+        <input type="hidden" name="selectedExamIds" value="@examId" />
+    }
+    @foreach (var title in Model.AllCATitles)
+    {
+        <input type="hidden" name="AllCATitles" value="@title" />
+    }
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                @foreach (var examId in Model.SelectedExamIds)
+                {
+                    <th>@examId</th>
+                }
+                @foreach (var caTitle in Model.AllCATitles)
+                {
+                    <th>@caTitle</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Students.Count; i++)
+            {
+                var student = Model.Students[i];
+                <tr>
+                    <td>
+                        @student.FullName
+                        <!-- ✅ Index-based binding for studentIds -->
+                        <input type="hidden" name="studentIds[@i]" value="@student.StudentId" />
+                    </td>
+
+                    <!-- ✅ CBT scores: read-only -->
+                    @foreach (var examId in Model.SelectedExamIds)
+                    {
+                        <td>
+                            @(student.UpdatedCBTScores.ContainsKey(examId)
+                                                ? student.UpdatedCBTScores[examId]?.ToString("0.##") ?? "--"
+                                                : "--")
+                </td>
+                                }
+
+                    <!-- ✅ CA scores: rendered inputs -->
+                    @foreach (var caTitle in Model.AllCATitles)
+                    {
+                        <td>
+                            @{
+                                decimal? caScore = student.CAs.ContainsKey(caTitle) ? student.CAs[caTitle] : null;
+                            }
+                            <input type="number" step="0.01"
+                                   name="CAs[@i][@caTitle]"
+                                   value="@(caScore.HasValue? caScore.Value.ToString("0.##") : "")"
+                                   class="form-control" />
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" formaction="@Url.Action("SaveSubjectTermScores")" class="btn btn-primary">
+        Save CA Scores
+    </button>
+    <button type="submit" class="btn btn-success">Submit Scores to Admin</button>
+</form>

@@ -1,0 +1,55 @@
+﻿@model E_LEARNP.Models.ViewModel.DynamicExamScoreViewModel
+
+<h2>@Model.Subject - @Model.ClassName</h2>
+<p>Term: @Model.Term | Session: @Model.Session</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Student Name</th>
+            @foreach (var examType in Model.SelectedExamIds)
+            {
+                <th>@examType</th>
+            }
+            @foreach (var caTitle in Model.AllCATitles)
+            {
+                <th>@caTitle</th>
+            }
+            <th>CBT Subtotal</th>
+            <th>CA Contribution</th>
+            <th>Final Score</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model.Students)
+        {
+            <tr>
+                <td>@student.FullName</td>
+
+                @foreach (var examType in Model.SelectedExamIds)
+                {
+                    <td>
+                        @(student.UpdatedCBTScores.ContainsKey(examType)
+                                        ? student.UpdatedCBTScores[examType]?.ToString() ?? "--"
+                                        : "--")
+            </td>
+                        }
+
+                @foreach (var caTitle in Model.AllCATitles)
+                {
+                    <td>
+                        @(student.CAs.ContainsKey(caTitle)
+                                        ? student.CAs[caTitle]?.ToString() ?? "--"
+                                        : "--")
+            </td>
+                        }
+
+                <td>@student.CBTSubtotal.ToString("F1")</td>
+                <td>@student.CAContribution.ToString("F1")</td>
+                <td><strong>@student.FinalScore.ToString("F1")</strong></td>
+                <td>@(student.IsSubmitted ? "Locked 🔒" : "Editable")</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,74 @@
+﻿@model E_LEARNP.Models.ViewModel.DynamicExamScoreViewModel
+
+<h4>@Model.Subject - @Model.ClassName</h4>
+<p>Term: @Model.Term | Session: @Model.Session</p>
+
+<form asp-action="SubmitToAdmin" method="post">
+    <input type="hidden" name="subject" value="@Model.Subject" />
+    <input type="hidden" name="term" value="@Model.Term" />
+    <input type="hidden" name="session" value="@Model.Session" />
+    <input type="hidden" name="className" value="@Model.ClassName" />
+
+    @foreach (var examId in Model.SelectedExamIds)
+    {
+        <p>@examId</p>
+        <input type="hidden" name="HeaderColumns" value="@examId" />
+    }
+    @foreach (var title in Model.AllCATitles)
+    {
+        <p>@title</p>
+        <p>"oksss"</p>
+        <input type="hidden" name="AllCATitles" value="@title" />
+        <input type="hidden" name="HeaderColumns" value="@title" />
+        
+    }
+
+
+
+
+
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                @foreach (var examId in Model.SelectedExamIds)
+                {
+                    <th>@examId</th>
+                }
+                @foreach (var ca in Model.AllCATitles)
+                {
+                    <th>@ca</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Students.Count; i++)
+            {
+                var student = Model.Students[i];
+                <tr>
+                    <td>@student.FullName</td>
+                    <input type="hidden" name="StudentIds" value="@student.StudentId" />
+                    @foreach (var examId in Model.SelectedExamIds)
+                    {
+                        <td>
+                            @(student.UpdatedCBTScores.ContainsKey(examId) && student.UpdatedCBTScores[examId].HasValue
+                                                ? student.UpdatedCBTScores[examId].Value.ToString("0.##")
+                                                : "--")
+                </td>
+                                }
+                    @foreach (var ca in Model.AllCATitles)
+                    {
+                        <td>
+                            <input type="number" step="0.01"
+                                   name="CAs[@student.StudentId][@ca]"
+                                   value="@(student.CAs.ContainsKey(ca) && student.CAs[ca].HasValue ? student.CAs[ca].Value.ToString("0.##") : "0")" />
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Submit Scores to Admin</button>
+</form>

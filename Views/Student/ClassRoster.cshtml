@@ -1,0 +1,35 @@
+﻿
+@model List<Register_Student>
+@{
+    ViewData["Title"] = "Class Roster";
+    var className = ViewBag.ClassName as string;
+}
+
+<h2>Class Roster - @className</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Student ID</th>
+            <th>Full Name</th>
+            <th>Base Class</th>
+            <th>Arm Tag</th>
+            <th>Gender</th>
+            <th>Date of Birth</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.Id</td>
+                <td>@student.FullName</td>
+                <td>@student.BaseClass</td>
+                <td>@student.ArmTag</td>
+                <td>@student.Gender</td>
+                <td>@student.Date.ToShortDateString()</td>
+            </tr>
+        }
+    </tbody>
+</table>
+

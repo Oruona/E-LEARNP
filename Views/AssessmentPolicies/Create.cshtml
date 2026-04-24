@@ -1,0 +1,60 @@
+﻿@model E_LEARNP.Models.ViewModel.AssessmentPolicyCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Assessment Policy";
+}
+
+<h2>Create Assessment Policy</h2>
+
+<hr />
+
+<form asp-action="Create" method="post">
+    <div class="form-group mb-3">
+        <label asp-for="Term" class="form-label">Term</label>
+        <select asp-for="Term" asp-items="Model.Terms" class="form-select"></select>
+        <span asp-validation-for="Term" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Session" class="form-label">Session</label>
+        <select asp-for="Session" asp-items="Model.Sessions" class="form-select"></select>
+        <span asp-validation-for="Session" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label class="form-label">Exam Types</label>
+        <div class="form-check">
+            @foreach (var exam in Model.AvailableExamTypes)
+            {
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="SelectedExamTypes" value="@exam.Id" />
+                    <label class="form-check-label">@exam.Name</label>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="SelectedExamTypes" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label class="form-label">CA Titles</label>
+        <div class="form-check">
+            @foreach (var ca in Model.AvailableCATitles)
+            {
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="SelectedCATitles" value="@ca.Id" />
+                    <label class="form-check-label">@ca.Title</label>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="SelectedCATitles" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Policy</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

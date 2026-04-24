@@ -1,0 +1,43 @@
+﻿@model E_LEARNP.Models.ViewModel.StudentExamIndexViewModel
+
+<h2>Welcome, @Model.FullName (@Model.Class)</h2>
+
+@if (Model.ActiveAttempts != null && Model.ActiveAttempts.Any())
+{
+    <div class="alert alert-warning">
+        You have active exam attempts:
+        @foreach (var a in Model.ActiveAttempts)
+        {
+            <a class="btn btn-sm btn-warning me-2"
+               asp-controller="StudentExam"
+               asp-action="ViewByExam"
+               asp-route-examId="@a.ExamId">
+                Resume @a.ExamId
+            </a>
+        }
+    </div>
+}
+
+<div class="row">
+    @foreach (var exam in Model.Exams)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>@exam.Subject</h5>
+                <p>@exam.ExamType — @exam.Term @exam.Session</p>
+
+                <div id="examActions_@exam.ExamId">
+                    <a class="btn btn-primary"
+                       asp-controller="StudentExam"
+                       asp-action="ViewByExam"
+                       asp-route-examId="@exam.ExamId">
+                        Start / Continue
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    <p>
+    <a class="btn btn-success" asp-controller="StudentExam" asp-action="Results">View Results</a>
+</p>
+</div>

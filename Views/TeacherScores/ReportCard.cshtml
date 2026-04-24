@@ -1,0 +1,63 @@
+﻿@model E_LEARNP.Models.ViewModel.BroadsheetFinalViewModel
+@{
+    ViewData["Title"] = "ReportCard";
+}
+
+<h1>ReportCard</h1>
+@foreach (var student in Model.Students)
+{
+    <div class="report-card">
+        <h4>@student.StudentName</h4>
+        <p>Class: @Model.Scope.ClassName | Term: @Model.Scope.Term | Session: @Model.Scope.Session</p>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr><th>Subject</th><th>Score</th><th>Grade</th><th>Comment</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var subject in Model.Scope.Subjects)
+                {
+                    var score = student.SubjectScores.ContainsKey(subject) ? student.SubjectScores[subject] : null;
+                    var grade = GetGrade(score);
+                    var comment = GetComment(score);
+
+                    <tr>
+                        <td>@subject</td>
+                        <td>@(score?.ToString("0.##") ?? "--")</td>
+                        <td>@grade</td>
+                        <td>@comment</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th>Total</th><td>@student.TotalScore</td></tr>
+                <tr><th>Average</th><td>@student.AverageScore</td></tr>
+                <tr><th>Rank</th><td>@student.Rank</td></tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+@functions {
+    public string GetGrade(decimal? score)
+    {
+        if (!score.HasValue) return "--";
+        if (score >= 70) return "A";
+        if (score >= 60) return "B";
+        if (score >= 50) return "C";
+        if (score >= 45) return "D";
+        if (score >= 40) return "E";
+        return "F";
+    }
+
+    public string GetComment(decimal? score)
+    {
+        if (!score.HasValue) return "No score available";
+        if (score >= 70) return "Excellent performance";
+        if (score >= 60) return "Very good";
+        if (score >= 50) return "Good effort";
+        if (score >= 45) return "Fair";
+        if (score >= 40) return "Pass";
+        return "Needs serious improvement";
+    }
+}

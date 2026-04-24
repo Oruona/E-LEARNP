@@ -1,0 +1,52 @@
+﻿@model IEnumerable<E_LEARNP.Models.Session>
+
+<h2>Sessions & Terms</h2>
+
+@foreach (var session in Model)
+{
+    <h3>@session.Name (@session.StartDate.ToShortDateString() - @session.EndDate.ToShortDateString())</h3>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Term</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>CBT Weights</th>
+                <th>CA Weight</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var term in session.Terms)
+            {
+                <tr>
+                    <td>@term.TermName</td>
+                    <td>@term.StartDate.ToShortDateString()</td>
+                    <td>@term.EndDate.ToShortDateString()</td>
+                    <td>
+                        @if (term.WeightConfigs.Any())
+                        {
+                            <ul>
+                                @foreach (var w in term.WeightConfigs)
+                                {
+                                    <li>@w.ExamType.Name → @w.Weight</li>
+                                }
+                                <li><em>Total CBT:</em> @term.WeightConfigs.Sum(x => x.Weight)</li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No CBT weights configured</span>
+                        }
+                    </td>
+                    <td>@term.CAWeight</td>
+                    <td>
+                        <a asp-action="ConfigureWeights" asp-route-id="@term.Id"
+                           class="btn btn-sm btn-success">Configure Weights</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

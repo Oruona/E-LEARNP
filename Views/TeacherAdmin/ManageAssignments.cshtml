@@ -1,0 +1,62 @@
+﻿@model E_LEARNP.Models.ViewModel.ManageTeacherAssignmentsViewModel
+
+@{
+    ViewData["Title"] = "Manage Teacher Assignments";
+}
+
+<h2>Manage Teacher Assignments</h2>
+
+<form asp-action="AssignSubjects" method="post">
+    <div class="mb-3">
+        <label for="SelectedTeacherId" class="form-label">Select Teacher:</label>
+        <select asp-for="SelectedTeacherId" asp-items="Model.Teachers" class="form-select" required>
+            <option value="">-- Choose Teacher --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="selectedSubjectClassPairs" class="form-label">Assign Subject-Class Pairs:</label>
+        <select name="selectedSubjectClassPairs" multiple class="form-select" size="10">
+            @foreach (var item in Model.Subjects)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+        <small class="form-text text-muted">Hold Ctrl (or Cmd) to select multiple items.</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Assign Subjects</button>
+</form>
+
+<hr />
+
+<h4>Current Assignments</h4>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Teacher</th>
+            <th>Subject</th>
+            <th>Class</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var assignment in Model.Assignments)
+        {
+            <tr>
+                <td>@assignment.FullName</td>
+                <td>@assignment.Subject</td>
+                <td>@assignment.ClassName</td>
+                <td>
+                    <form asp-action="DeleteAssignment" method="post" style="display:inline;">
+                        <input type="hidden" name="teacherId" value="@assignment.TeacherId" />
+                        <input type="hidden" name="subject" value="@assignment.Subject" />
+                        <input type="hidden" name="className" value="@assignment.ClassName" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

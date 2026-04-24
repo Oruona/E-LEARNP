@@ -1,0 +1,233 @@
+﻿@model E_LEARNP.Models.Questn
+
+@{
+    ViewData["Title"] = "Create Question";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Create New Question</h2>
+
+    <form asp-action="Create" id="questionForm">
+        <!-- Hidden fields for SchoolId and Teacher -->
+        <input type="hidden" name="SchoolId" value="@User.FindFirst("SchoolId")?.Value" />
+        <input type="hidden" name="Teacher" value="@User.FindFirst("FullName")?.Value" />
+
+        <fieldset class="border p-3 mb-4">
+            <legend class="w-auto px-2">Exam Info</legend>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Subject" class="form-label">Subject</label>
+                    <input asp-for="Subject" class="form-control" placeholder="e.g. Mathematics" />
+                    <span asp-validation-for="Subject" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Class" class="form-label">Class</label>
+                    <input asp-for="Class" class="form-control" placeholder="e.g. SS1" />
+                    <span asp-validation-for="Class" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Session</label>
+                    <select name="Session" class="form-select" asp-items="ViewBag.Sessions">
+                        <option value="">-- Select Session --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label>Term</label>
+                    <select name="Term" class="form-select" asp-items="ViewBag.Terms">
+                        <option value="">-- Select Term --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Examtype" class="form-label">Exam Type</label>
+                <input asp-for="Examtype" class="form-control" placeholder="e.g. Midterm" />
+                <span asp-validation-for="Examtype" class="text-danger"></span>
+            </div>
+        </fieldset>
+
+        <fieldset class="border p-3 mb-4">
+            <legend class="w-auto px-2">Question Content</legend>
+
+            <div class="mb-3">
+                <label>Question</label>
+                <textarea id="texta" class="form-control editor" rows="5"></textarea>
+                <input type="hidden" asp-for="Question" id="quo" />
+                <span asp-validation-for="Question" class="text-danger"></span>
+            </div>
+
+            <div id="gd" class="mb-3"></div>
+
+            <div class="d-flex gap-2 mb-3">
+                <button type="button" id="n" class="btn btn-outline-primary">Add Option</button>
+                <button type="button" id="nt" class="btn btn-outline-danger">Remove Option</button>
+                <button type="button" id="AJ" class="btn btn-success">Submit via AJAX</button>
+                <button type="button" id="previewBtn" class="btn btn-info">Preview</button>
+            </div>
+
+            <input type="hidden" asp-for="optns" id="op" />
+            <input type="hidden" asp-for="Answer" id="Anser" />
+        </fieldset>
+    </form>
+
+    <div id="previewArea" class="d-none border p-3 bg-light text-dark"></div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/tinymice/js/tinymce/tinymce.min.js"></script>
+
+    <script>
+    $(document).ready(function () {
+        let editorCount = 1;
+        let cnt = 0;
+        const alp = ["a","b","c","d","e","f","g","h","i"];
+
+        // Initialize TinyMCE editor
+        function initializeEditor(selector) {
+            tinymce.init({
+                selector: selector,
+                height: 200,
+                menubar: true,
+                plugins: ['quickbars', 'image', 'table', 'charmap', 'code', 'fullscreen'],
+                toolbar: "undo redo | bold italic | bullist numlist | alignleft aligncenter alignright | code fullscreen"
+            });
+        }
+
+        function collectOptions() {
+            const editors = document.querySelectorAll(".edtor");
+            const options = [];
+            editors.forEach(ed => {
+                const content = tinymce.get(ed.id)?.getContent({ format: "html" })?.trim();
+                if(content) options.push(content);
+            });
+            return options;
+        }
+
+        function getCorrectAnswer(options) {
+            const radios = document.querySelectorAll("input.best");
+            for(let i=0;i<radios.length;i++){
+                if(radios[i].checked) return options[i];
+            }
+            return null;
+        }
+
+        function injectToForm(options, answer){
+            $('#op').val(options.join("☀"));
+            $('#Anser').val(answer);
+        }
+
+        function resetForm(){
+            tinymce.get("texta").setContent("");
+            $('#gd').empty();
+            $('#previewArea').addClass('d-none').html("");
+            editorCount=1; cnt=0;
+        }
+
+        // Initialize main question editor
+        initializeEditor('#texta');
+
+        // Add option
+        $('#n').click(function(){
+            const newID = `editor${editorCount}`;
+            const label = alp[cnt] || '?';
+            $('#gd').append(`
+                <div class="editorWrapper mb-3" id="wrapper_${newID}">
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="radio" class="best" name="rad" />
+                        <span class="sp fw-bold">${label}</span>
+                        <input data-id="${newID}" type="button" value="Delete" class="btn btn-sm btn-outline-danger zx" />
+                    </div>
+                    <textarea id="${newID}" class="edtor form-control mt-2"></textarea>
+                </div>
+            `);
+            initializeEditor(`#${newID}`);
+            editorCount++; cnt++;
+        });
+
+        // Remove last option
+        $('#nt').click(function(){
+            if(editorCount>1){
+                const lastID = `editor${editorCount-1}`;
+                tinymce.remove(`#${lastID}`);
+                $(`#wrapper_${lastID}`).remove();
+                editorCount--; cnt--;
+            }
+        });
+
+        // Delete specific option
+        $(document).on('click','.zx',function(){
+            const editorID = $(this).attr('data-id');
+            tinymce.remove(`#${editorID}`);
+            $(`#wrapper_${editorID}`).remove();
+            editorCount--; cnt--;
+            $('.sp').each((i,el)=> el.textContent = alp[i] || '?');
+        });
+
+        // Preview
+        $('#previewBtn').click(function(){
+            const question = tinymce.get("texta").getContent({format:"html"}).trim();
+            const options = collectOptions();
+            const answer = getCorrectAnswer(options);
+            if(!question || options.length==0){ alert("Enter question and options"); return; }
+            $('#previewArea').html(`
+                <h5>Preview</h5>
+                <p><strong>Question:</strong></p>
+                <div class="border p-2 mb-2">${question}</div>
+                <p><strong>Options:</strong></p>
+                <ul>${options.map(o=>`<li>${o}</li>`).join('')}</ul>
+                <p><strong>Correct Answer:</strong></p>
+                <div class="border p-2 text-success">${answer}</div>
+            `).removeClass('d-none');
+        });
+
+        // Submit via AJAX
+              // Submit via AJAX
+        $('#AJ').click(function(){
+            const question = tinymce.get("texta").getContent({format:"html"}).trim();
+            const options = collectOptions();
+            const answer = getCorrectAnswer(options);
+
+            if(!question){ alert("Enter a question"); return; }
+            if(!answer){ alert("Select the correct answer"); return; }
+
+            const formData = {
+                Subject: $('#Subject').val(),
+                Class: $('#Class').val(),
+                Session: $('select[name="Session"]').val(),
+                Term: $('select[name="Term"]').val(),
+                Examtype: $('#Examtype').val(),
+                Question: question,
+                Options: options,       // send as array
+                Answer: answer,         // send as string
+                SchoolId: $('input[name="SchoolId"]').val(),
+                Teacher: $('input[name="Teacher"]').val()
+            };
+
+            $.ajax({
+                url:'/Questns/Alpha',
+                type:'POST',
+                data: JSON.stringify(formData),
+                contentType:'application/json',
+                success:function(){
+                    alert("Saved successfully");
+                    resetForm();
+                },
+                error:function(xhr){
+                    alert("Error: "+xhr.responseText);
+                }
+            });
+        });
+
+        });
+    </script>
+}

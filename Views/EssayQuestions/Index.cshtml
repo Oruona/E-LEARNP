@@ -1,0 +1,39 @@
+﻿@model IEnumerable<E_LEARNP.Models.EssayExam>
+@{
+    ViewBag.Title = "All Exams";
+}
+
+<div class="container mt-4">
+    <h2>All Exams</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Exam ID</th>
+                <th>Subject</th>
+                <th>Duration (minutes)</th>
+                <th>Questions Count</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var exam in Model)
+            {
+                <tr>
+                    <td>@exam.ExamId</td>
+                    <td>@exam.Subject</td>
+                    <td>@exam.DurationMinutes</td>
+                    <td>@(exam.EssayQuestions?.Count ?? 0)</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@exam.Id" class="btn btn-info btn-sm">Details</a>
+                        <a asp-action="Edit" asp-route-id="@exam.Id" class="btn btn-warning btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@exam.Id" class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="CreateExam" class="btn btn-primary">Create New Exam</a>
+</div>
+

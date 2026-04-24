@@ -1,0 +1,239 @@
+﻿@model IEnumerable<ScheduledQuestion>
+@{
+    ViewData["Title"] = ViewBag.ExamId;
+    var questionIndex = 1;
+}
+
+<h2 class="my-4 text-center">@ViewBag.ExamId</h2>
+<style>
+    .modal-body{
+        max-height:70vh;
+        overflow-y:auto;
+        }
+
+
+</style>
+<div class="container">
+    @foreach (var q in Model)
+    {
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>Question @questionIndex:</strong>
+                </div>
+                <button class="btn btn-sm btn-warning edit-sq" data-id="@q.Id">
+                    <i class="bi bi-pencil-square"></i> Edit
+                </button>
+            </div>
+
+            <div class="card-body">
+                <p><strong>Question:</strong></p>
+                <div class="border p-2 mb-3 bg-light">@Html.Raw(q.Question)</div>
+
+                <p><strong>Options:</strong></p>
+                <ul class="list-group mb-3">
+                    @foreach (var opt in q.Options.Split('☀'))
+                    {
+                        <li class="list-group-item">@Html.Raw(opt)</li>
+                    }
+                </ul>
+
+                <p>
+                    <span class="badge bg-success">Answer:</span>
+                    <span class="ms-2">@Html.Raw(q.Answer)</span>
+                </p>
+            </div>
+        </div>
+
+        questionIndex++;
+    }
+</div>
+<!-- Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+    <div class="modal-content">
+      <form id="editForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editModalLabel">Edit Scheduled Question</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="scheduledQuestionId" name="Id" />
+
+          <div class="mb-3">
+            <label for="questionEditor" class="form-label">Question</label>
+            <textarea id="questionEditor" name="Question"></textarea>
+          </div>
+
+          <div id="optionsContainer"></div>
+
+          <div class="mb-3">
+            <label for="answerEditor" class="form-label">Answer</label>
+            <textarea id="answerEditor" name="Answer"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/tinymice/js/tinymce/tinymce.min.js"></script>
+
+<script>
+$(document).ready(function () {
+ function initTiny(selector) {
+            tinymce.init({
+                selector: selector,
+                
+            height:  200,
+            menubar: true,
+           
+            plugins: ['quickbars', 'quickbars image imagetools', 'quicktable', 'table', "charmap",
+             /*  *//* 'eqneditor',*//* 'equation_editor',*/
+                "searchreplace visualblocks code fullscreen",
+                "insertdatetime media table contextmenu paste",
+                "advlist autolink lists charmap preview hr anchor",
+                "pagebreak code nonbreaking table contextmenu directionality paste"],
+          
+            menubar: 'table insert',
+            charmap_append: [
+                [0x2600, 'sun'],
+                [0x2601, 'cloud']
+                
+            ],
+            toolbar: "charmap table quicktable quickimage undo redo | eqneditor link image | styleselect | bold italic | bullist numlist outdent indent subscript superscript "+
+            "cut copy | undo redo | styleselect searchplace formatselect " + 
+             "link | fullscreen | bold italic underline strikethrough " + 
+             "| forecolor backcolor | removeformat | alignleft aligncenter " + 
+             "alignright alignjustify | bullist numlist outdent indent " + 
+             "| removeformat | blockquote hr anchor print spellchecker " + 
+             "| preview code save cancel | emoticons ltr rtl ",
+             quickbars_image_toolbar: 'alignleft aligncenter alignright | rotateleft rotateright | imageoptions'
+            });
+        }
+        function destroyTinyMCE() {
+    tinymce.remove();
+}
+
+// Attach event to each edit button
+$(document).on('click', '.edit-sq', function () {
+    const questionId = $(this).data('id');
+
+    // Fetch data for selected ScheduledQuestion
+    $.get(`/ScheduledQuestions/GetScheduledQuestion/${questionId}`, function (data) {
+        // Clean editors first
+        destroyTinyMCE();
+
+        $('#scheduledQuestionId').val(data.id);
+        $('#questionEditor').val(data.question);
+        $('#answerEditor').val(data.answer);
+
+        // Dynamically build options
+        const options = data.options.split("☀");
+        const container = $('#optionsContainer');
+        container.empty();
+
+        options.forEach((opt, index) => {
+            const optId = `optionEditor${index}`;
+            container.append(`
+                <div class="mb-3">
+                    <label for="${optId}" class="form-label">Option ${index + 1}</label>
+                    <textarea id="${optId}" name="Options"></textarea>
+                </div>
+            `);
+            setTimeout(() => {
+                tinymce.init({
+                  
+                selector: `#${optId}`,
+            height:  200,
+            menubar: true,
+           
+            plugins: ['quickbars', 'quickbars image imagetools', 'quicktable', 'table', "charmap",
+             /*  *//* 'eqneditor',*//* 'equation_editor',*/
+                "searchreplace visualblocks code fullscreen",
+                "insertdatetime media table contextmenu paste",
+                "advlist autolink lists charmap preview hr anchor",
+                "pagebreak code nonbreaking table contextmenu directionality paste"],
+          
+            menubar: 'table insert',
+            charmap_append: [
+                [0x2600, 'sun'],
+                [0x2601, 'cloud']
+                
+            ],
+            toolbar: "charmap table quicktable quickimage undo redo | eqneditor link image | styleselect | bold italic | bullist numlist outdent indent subscript superscript "+
+            "cut copy | undo redo | styleselect searchplace formatselect " + 
+             "link | fullscreen | bold italic underline strikethrough " + 
+             "| forecolor backcolor | removeformat | alignleft aligncenter " + 
+             "alignright alignjustify | bullist numlist outdent indent " + 
+             "| removeformat | blockquote hr anchor print spellchecker " + 
+             "| preview code save cancel | emoticons ltr rtl ",
+             quickbars_image_toolbar: 'alignleft aligncenter alignright | rotateleft rotateright | imageoptions'
+                });
+                $(`#${optId}`).val(opt);
+            }, 0);
+        });
+
+        // Init editors for Q & A
+        initTiny('#questionEditor');
+        initTiny('#answerEditor');
+
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    });
+});
+
+// Submit edited question
+$('#editForm').submit(function (e) {
+    e.preventDefault();
+
+    const id = $('#scheduledQuestionId').val();
+    const question = tinymce.get('questionEditor').getContent();
+    const answer = tinymce.get('answerEditor').getContent();
+
+    const options = [];
+    $('#optionsContainer textarea').each(function () {
+        const editorId = $(this).attr('id');
+        const content = tinymce.get(editorId).getContent();
+        options.push(content);
+    });
+
+    const data = {
+        Id: id,
+        Question: question,
+        Answer: answer,
+        Options: options.join("☀")
+    };
+
+    $.ajax({
+        url: '/ScheduledQuestions/UpdateScheduledQuestion',
+        type: 'POST',
+        data: data,
+        success: function () {
+            alert("Question updated successfully.");
+            location.reload(); // OR refresh part of page with updated data
+        },
+        error: function () {
+            alert("Update failed.");
+        }
+    });
+});
+
+
+    });
+
+    </script>
+

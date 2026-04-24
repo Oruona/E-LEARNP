@@ -1,0 +1,286 @@
+﻿
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+<form id="examFilterForm" onsubmit="return false;">
+  <div>
+    <label for="Subject">Subject:</label>
+    <select id="Subject" name="Subject"></select>
+
+    <label for="Class">Class:</label>
+    <select id="Class" name="Class"></select>
+
+    <label for="Session">Session:</label>
+    <select id="Session" name="Session"></select>
+
+   @*<div class="mb-3">
+        <label>Terms</label>
+        <select name="TermId" class="form-control" required>
+            @foreach (var Term in ViewBag.Terms)
+            {
+                <option value="@Term.Id">@Term.TermName</option>
+            }
+        </select>
+    </div>*@
+    <label for="Term">Term:</label>
+    <select id="Term" name="Term"></select>
+    <label for="ExamType">ExamType:</label>
+    <select id="ExamType" name="ExamType"></select>
+
+    <button type="button" id="filterBtn">Filter Exams</button>
+  </div>
+</form>
+<div id="loader" style="display:none;">Loading filters...</div>
+
+<div id="examButtons" class="mt-3"></div>
+<div id="questionDisplay" class="mt-4"></div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+    
+
+       
+
+$(document).ready(function () {
+  showLoadingIndicators();
+    
+    // alert('yess');
+
+    $.ajax({
+        url: '/Choose/GetFilterOptions',
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+           //  alert(JSON.stringify(data));
+           // alert(JSON.stringify(data.Subjects));
+            populateSelect('#Subject',data.Subjects, 'Subject');
+            populateSelect('#Class', data.Classes, 'Class');
+            populateSelect('#Session', data.Sessions, 'Session');
+            populateSelect('#Term', data.Terms, 'Term');
+            populateSelect('#ExamType', data.ExamType, 'ExamType');
+        },
+        error: function (xhr, status, error) {
+            console.error("Error fetching filter options:", error);
+            showErrorMessage('Failed to load filter options. Please try again.');
+        },
+        always:function () {
+            hideLoadingIndicators();
+        }
+    });
+
+
+
+
+
+     function populateSelect(selector, values, label) {
+    const select = $(selector);
+    select.empty();
+
+    if (!values || values.length === 0) {
+        select.append(`<option value="">No ${label}s available</option>`);
+        select.prop('disabled', true);
+    } else {
+        select.append(`<option value="">-- Select ${label} --</option>`);
+        values.forEach(val => {
+            select.append(`<option value="${val}">${val}</option>`);
+        });
+        select.prop('disabled', false);
+        hideLoadingIndicators();
+    }
+}
+
+function showLoadingIndicators() {
+    $('#loader').show();
+    $('#Subject, #Class, #Session, #Term').prop('disabled', true);
+}
+
+function hideLoadingIndicators() {
+    $('#loader').hide();
+}
+
+
+function showErrorMessage(message) {
+    alert(message); // You can replace this with a styled toast or alert box
+} 
+
+
+
+
+
+$("#filterBtn").click(function () {
+   var filters = {
+         Subject:"",
+  Class:"" ,
+     Session :"",
+     Term :"",
+  ExamType:""
+        };
+      
+      filters.Subject= $("#Subject").val(),
+      filters.Class= $("#Class").val(),
+      filters.Session= $("#Session").val(),
+       filters.Term= $("#Term").val(),
+      filters.ExamType= $("#ExamType").val()
+  
+
+    $.ajax({
+        url: '/Choose/GetExamsByFilters',
+        type: 'POST',
+        data: filters,
+        success: function (examIds) {
+            displayExamButtons(examIds);
+        },
+        error: function (xhr, status, error) {
+            showErrorMessage("Could not retrieve exams.");
+        }
+    });
+});
+
+
+
+
+
+
+function displayExamButtons(examIds) {
+    const container = $("#examButtons");
+    container.empty();
+
+    if (!examIds || examIds.length === 0) {
+        container.html("<p>No exams found.</p>");
+        return;
+    }
+
+    examIds.forEach(id => {
+        const wrapper = $('<div class="mb-2"></div>');
+
+        // Main exam button that navigates to view page
+        const mainBtn = $(`<button class="btn btn-primary">${id}</button>`);
+        mainBtn.on('click', function () {
+            const examId = $(this).text();
+            window.location.href = `/StudentExam/ViewByExam?examId=${examId}`;
+        });
+
+        // Edit button (modal)
+        const editBtn = $(`
+            <button class="btn btn-secondary btn-sm ms-2 edit-btn" data-id="${id}" title="Edit Exam">✏️</button>
+                    `);
+                    editBtn.on('click', function () {
+    const examId = $(this).data('id');
+    window.location.href = `/ScheduledQuestions/EditScheduledQuestions?examId=${examId}`;
+});
+
+
+        // Preview button (modal)
+        const previewBtn = $(`
+            <button class="btn btn-info btn-sm ms-1 preview-btn" data-id="${id}" title="Preview Exam">👁️</button>
+        `);
+
+
+            // ✅ Add Questions button
+            const addQuestionsBtn = $(`
+                <button class="btn btn-success btn-sm ms-1 add-btn" data-id="${id}" title="Add Questions">➕ Add Questions</button>
+            `);
+            addQuestionsBtn.on('click', function () {
+                const examId = $(this).data('id');
+                window.location.href = `/Exams/Schedule?examId=${encodeURIComponent(examId)}`;
+            });
+
+            wrapper.append(mainBtn, editBtn, previewBtn, addQuestionsBtn);
+            container.append(wrapper);
+    });
+}
+
+
+
+
+
+
+
+function fetchQuestionsForExam(examId) {
+    $.ajax({
+        url: `/Choose/GetQuestionsByExamId`,
+        type: 'GET',
+        data: { examId },
+        success: function (questions) {
+            displayQuestions(questions);
+        },
+        error: function () {
+            showErrorMessage("Failed to fetch questions.");
+        }
+    });
+}
+
+
+
+
+
+
+function displayQuestions(questions) {
+    const container = $("#questionDisplay");
+    container.empty();
+
+    if (!questions || questions.length === 0) {
+        container.html("<p>No questions available for this exam.</p>");
+        return;
+    }
+
+    questions.forEach((q, index) => {
+        const questionBlock = $(`<div class="mb-4"><strong>Q${index + 1}:</strong> ${q.question}</div>`);
+        
+        const options = q.options; // This should be a list or comma-separated string
+        const optionsList = $("<div class='ms-3'></div>");
+
+        (Array.isArray(options) ? options : options.split("☀")).forEach((opt, i) => {
+            const radio = `
+                <div>
+                    <input type="radio" name="q${index}" value="${opt}" id="q${index}_${i}">
+                    <label for="q${index}_${i}">${opt}</label>
+                </div>`;
+            optionsList.append(radio);
+        });
+
+        container.append(questionBlock, optionsList);
+    });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>

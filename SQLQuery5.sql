@@ -1,0 +1,2 @@
+﻿DELETE FROM CBTWeightConfigs
+WHERE ExamTypeId IS NULL OR TermId IS NULL;

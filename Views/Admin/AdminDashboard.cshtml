@@ -1,0 +1,52 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+        .main {
+            flex-grow: 1;
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h4>Admin Panel</h4>
+        <a href="/Admin/Sessions">Manage Sessions</a>
+        <a href="/Admin/TermsBySession?sessionId=1">Manage Terms</a>
+        <a href="/Admin/ManageCBTComponents?termId=1">CBT Components</a>
+        <a href="/Admin/ConfigureExamWeights?termId=1">Exam Weights</a>
+        <a href="/Admin/GetAvailableTerms">Available Terms (JSON)</a>
+    </div>
+
+    <div class="main">
+        @RenderBody()
+    </div>
+</body>
+</html>

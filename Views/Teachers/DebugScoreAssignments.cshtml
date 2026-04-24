@@ -1,0 +1,35 @@
+﻿@model E_LEARNP.Models.ViewModel.ScoreAssignmentDebugViewModel
+
+<h2>Debug: Teacher Assignments vs Scores</h2>
+
+<h4>Teacher Assignments</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr><th>Subject</th><th>Class</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.TeacherAssignments)
+        {
+            <tr><td>@a.Subject</td><td>@a.ClassName</td></tr>
+        }
+    </tbody>
+</table>
+
+<h4>Scores for Selected Term/Session</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr><th>Subject</th><th>Class</th><th>Term</th><th>Session</th><th>ExamId</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model.Scores)
+        {
+            <tr>
+                <td>@s.Subject</td>
+                <td>@s.ClassName</td>
+                <td>@s.Term</td>
+                <td>@s.Session</td>
+                <td>@s.ExamId</td>
+            </tr>
+        }
+    </tbody>
+</table>

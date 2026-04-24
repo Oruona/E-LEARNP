@@ -1,0 +1,116 @@
+﻿@model E_LEARNP.Models.ViewModel.ConfigureTermWeightsViewModel
+
+@{
+    ViewData["Title"] = "Configure Exam Weights";
+}
+
+<h2>Configure Exam Weights</h2>
+
+<div>
+    <strong>Session:</strong> @Model.SessionName |
+    <strong>Term:</strong> @Model.TermName
+</div>
+
+<hr />
+
+<form asp-action="ConfigureWeights" method="post">
+    <input type="hidden" asp-for="TermId" />
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Exam type</th>
+                <th>Weight (0–1, e.g. 0.5 = 50%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model.Items[i].ExamTypeName
+                        <input asp-for="Items[i].ExamTypeId" type="hidden" />
+                        <input asp-for="Items[i].ExamTypeName" type="hidden" />
+                    </td>
+                    <td>
+                        <input asp-for="Items[i].Weight"
+                               type="number" step="0.01" min="0" max="1"
+                               class="form-control weight-input" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="alert alert-info">
+        <strong>Total CBT Weight:</strong> <span id="totalCBT">@Model.TotalCBTWeight</span> |
+        <strong>CA Weight (auto):</strong> <span id="caWeight">@Model.CAWeight</span> <br />
+        <em>Constraint: Total CBT ≤ 1.0</em>
+    </div>
+
+    <!-- Progress bar with tooltip -->
+    <div class="progress mb-3" title="Total CBT = @Model.TotalCBTWeight">
+        <div id="progressBar" class="progress-bar bg-success" role="progressbar"
+             style="width:0%; transition: width 0.5s ease;"
+             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            0%
+        </div>
+    </div>
+
+    <div id="warning" class="alert alert-danger" style="display:none;">
+        ⚠️ Total CBT exceeds 1.0 — please adjust weights before saving.
+    </div>
+
+    <div id="success" class="alert alert-success" style="display:none;">
+        ✅ Weights are valid — you can safely save.
+    </div>
+
+    <button type="submit" id="saveBtn" class="btn btn-primary">Save Weights</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    <script>
+        function updateWeights() {
+            let total = 0;
+            document.querySelectorAll(".weight-input").forEach(input => {
+                let val = parseFloat(input.value);
+                if (!isNaN(val)) total += val;
+            });
+
+            // Update text values
+            document.getElementById("totalCBT").innerText = total.toFixed(2);
+            document.getElementById("caWeight").innerText = (1 - total).toFixed(2);
+
+            // Update progress bar
+            let percent = Math.min(total * 100, 100);
+            let progressBar = document.getElementById("progressBar");
+            progressBar.style.width = percent + "%";
+            progressBar.innerText = percent.toFixed(0) + "%";
+            progressBar.setAttribute("aria-valuenow", percent);
+            progressBar.parentElement.title = "Total CBT = " + total.toFixed(2);
+
+            // Change color based on validity
+            if (total > 1.0) {
+                progressBar.classList.remove("bg-success");
+                progressBar.classList.add("bg-danger");
+                document.getElementById("warning").style.display = "block";
+                document.getElementById("success").style.display = "none";
+                document.getElementById("saveBtn").disabled = true;
+            } else {
+                progressBar.classList.remove("bg-danger");
+                progressBar.classList.add("bg-success");
+                document.getElementById("warning").style.display = "none";
+                document.getElementById("success").style.display = "block";
+                document.getElementById("saveBtn").disabled = false;
+            }
+        }
+
+        document.querySelectorAll(".weight-input").forEach(input => {
+            input.addEventListener("input", updateWeights);
+        });
+
+        // Run once on page load
+        updateWeights();
+    </script>
+}

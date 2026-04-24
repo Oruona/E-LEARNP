@@ -1,0 +1,103 @@
+﻿
+@{
+    ViewData["Title"] = "ImportCBTScores";
+}
+
+<h3>Import Scores for Exams</h3>
+
+<div id="examButtons" class="mb-4">
+    <!-- Dynamically populated with buttons per exam -->
+</div>
+
+<table class="table table-bordered" id="scoreTable">
+    <thead></thead>
+    <tbody></tbody>
+</table>
+
+<button id="saveBtn" class="btn btn-success mt-3">Save All Scores</button>
+
+<script>
+    async function loadExams() {
+        const res = await fetch('/TeacherScores/GetExamsForTerm?termId=1');
+        const exams = await res.json();
+        const container = document.getElementById("examButtons");
+        container.innerHTML = "";
+
+        exams.forEach(exam => {
+            const btn = document.createElement("button");
+            btn.textContent = exam.Subject;
+            btn.className = "btn btn-outline-primary me-2 mb-2";
+            btn.onclick = () => importScores(exam.ExamId);
+            container.appendChild(btn);
+        });
+    }
+
+    async function importScores(examId) {
+        const [configRes, scoresRes] = await Promise.all([
+            fetch(`/TeacherScores/GetExamConfig?examId=${examId}`),
+            fetch(`/TeacherScores/ImportCBTScores?examId=${examId}`)
+        ]);
+
+        const config = await configRes.json();
+        const students = await scoresRes.json();
+        window.examConfig = config;
+        window.examId = examId;
+
+        const caLabels = Object.keys(config.CAWeights);
+        const thead = document.querySelector("#scoreTable thead");
+        const tbody = document.querySelector("#scoreTable tbody");
+        thead.innerHTML = `<tr><th>Student</th><th>CBT</th><th>Essay</th>${caLabels.map(ca => `<th>${ca}</th>`).join("")}<th>Final</th></tr>`;
+        tbody.innerHTML = "";
+
+        students.forEach(s => {
+            let row = `<tr><td>${s.StudentName}</td><td><input type="number" value="${s.CBTScore}" disabled /></td>`;
+            row += `<td><input type="number" name="essay_${s.StudentId}" /></td>`;
+            caLabels.forEach(ca => {
+                row += `<td><input type="number" name="${ca}_${s.StudentId}" /></td>`;
+            });
+            row += `<td><span class="final-score">—</span></td></tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    document.getElementById("saveBtn").onclick = () => {
+        const rows = document.querySelectorAll("#scoreTable tbody tr");
+        const payload = [];
+
+        rows.forEach(row => {
+            const studentId = extractStudentId(row); // implement this based on your markup
+            const essay = parseFloat(row.querySelector(`[name="essay_${studentId}"]`).value || 0);
+            const cbt = parseFloat(row.querySelector("input[disabled]").value);
+            const caScores = {};
+
+            for (const ca of Object.keys(window.examConfig.CAWeights)) {
+                const val = parseFloat(row.querySelector(`[name="${ca}_${studentId}"]`)?.value || 0);
+                caScores[ca] = val;
+            }
+
+            let final = (cbt * window.examConfig.CBTWeight / 100) + (essay * window.examConfig.EssayWeight / 100);
+            for (const [ca, weight] of Object.entries(window.examConfig.CAWeights)) {
+                final += (caScores[ca] * weight / 100);
+            }
+
+            payload.push({
+                studentId,
+                examId: window.examId,
+                CBTScore: cbt,
+                EssayScore: essay,
+                CAScores: caScores,
+                FinalScore: Math.round(final * 100) / 100
+            });
+        });
+
+        fetch('/TeacherScores/SaveBatchScores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(() => alert("✅ Scores saved successfully"));
+    };
+
+    loadExams();
+</script>
+
+

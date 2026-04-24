@@ -1,0 +1,48 @@
+﻿@model E_LEARNP.Models.EssayExam
+@{
+    ViewBag.Title = "Create Exam";
+    var availableQuestions = ViewBag.AvailableQuestions as List<E_LEARNP.Models.EssayQuestion>;
+}
+
+<div class="container mt-4">
+    <h2>Create New Exam</h2>
+
+    <form asp-action="CreateExam" method="post">
+        <div class="form-group">
+            <label asp-for="Subject"></label>
+            <input asp-for="Subject" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DurationMinutes"></label>
+            <input asp-for="DurationMinutes" class="form-control" type="number" />
+        </div>
+
+        <h4 class="mt-4">Select Questions</h4>
+        <div class="form-group">
+            @if (availableQuestions != null && availableQuestions.Any())
+            {
+                @foreach (var q in availableQuestions)
+                {
+                    <div class="form-check mb-3">
+                        <input type="checkbox"
+                               name="selectedQuestionIds"
+                               value="@q.EssayQuestionId"
+                               class="form-check-input" />
+
+                        <div class="form-check-label">
+                            @Html.Raw(q.Content)
+                        </div>
+                    </div>
+                }
+
+            }
+            else
+            {
+                <p>No available questions in the bank.</p>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Create Exam</button>
+    </form>
+</div>

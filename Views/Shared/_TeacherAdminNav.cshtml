@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+   
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            background-color: #343a40;
+            padding-top: 60px;
+            flex-shrink: 0;
+        }
+
+            .admin-sidebar a,
+            .admin-sidebar button {
+                display: block;
+                color: #fff;
+                padding: 12px 20px;
+                text-decoration: none;
+                border: none;
+                background: none;
+                text-align: left;
+                width: 100%;
+            }
+
+                .admin-sidebar a:hover,
+                .admin-sidebar .active,
+                .admin-sidebar button:hover {
+                    background-color: #495057;
+                }
+
+        .admin-content {
+            flex-grow: 1;
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <div class="admin-sidebar">
+            <a asp-action="AssignSubjects" asp-controller="TeacherAdmin" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "AssignSubjects" ? "active" : "")">📌 Assign Subjects</a>
+            <a asp-action="ManageAssignments" asp-controller="TeacherAdmin" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ManageAssignments" ? "active" : "")">🛠 Manage Assignments</a>
+            <form asp-action="ExportAssignmentsToExcel" method="post">
+                <button type="submit" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ExportAssignmentsToExcel" ? "active" : "")">📤 Export to Excel</button>
+            </form>
+            <a asp-action="Create" asp-controller="SubJects" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "SubJects" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")">➕ Add Subject</a>
+        </div>
+
+        <div class="admin-content">
+            @RenderBody()
+        </div>
+    </div>
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

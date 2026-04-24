@@ -1,0 +1,58 @@
+﻿@model List<E_LEARNP.Models.ViewModel.EssayScoreViewModel>
+@{
+    ViewData["Title"] = "EnterEssayScores";
+}
+
+<h1>EnterEssayScores</h1>
+
+
+
+<h3>Enter Essay Scores for Exam: @ViewBag.ExamId</h3>
+
+<form method="post" asp-action="SaveEssayScores">
+    <input type="hidden" name="ExamId" value="@ViewBag.ExamId" />
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>CBT Score</th>
+                <th>Essay Score</th>
+                <th>Updated CBT Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model[i].StudentName
+                        <input type="hidden" name="StudentIds" value="@Model[i].StudentId" />
+                    </td>
+                    <td>
+                        <input type="number" class="form-control cbt-score" value="@Model[i].CBTScore" readonly />
+                    </td>
+                    <td>
+                        <input type="number" name="EssayScores" class="form-control essay-input" data-cbt="@Model[i].CBTScore" />
+                    </td>
+                    <td class="updated-cbt">@Model[i].UpdatedCBTScore.ToString("0.##")</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-success">Save Essay Scores</button>
+</form>
+@section Scripts {
+<script>
+    $(document).ready(function () {
+        $('.essay-input').on('input', function () {
+            const essay = parseFloat($(this).val()) || 0;
+            const cbt = parseFloat($(this).data('cbt')) || 0;
+            const updated = essay + cbt;
+            $(this).closest('tr').find('.updated-cbt').text(updated.toFixed(2));
+        });
+    });
+</script>
+}
